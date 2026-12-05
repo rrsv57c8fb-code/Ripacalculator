@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=19">
 <title>PACE LAB · Piano di allenamento</title>
 <style>
 .week h2{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
@@ -16,20 +16,25 @@ a.back{color:var(--acc2);font-size:13px;text-decoration:none;font-weight:600}
 </head>
 <body>
 <main>
-<header><p>RUNNING PERFORMANCE LAB</p><h1>Piano di allenamento</h1><span>Programma a settimane basato sui tuoi dati di PACE LAB</span></header>
+<header><p class="ios-kicker">RUNNING PERFORMANCE LAB</p><h1>Piano di allenamento</h1><span>Programma a settimane basato sui tuoi dati di PACE LAB</span></header>
 <p><a class="back" href="./">← Torna a PACE LAB</a></p>
 <div id="message" role="status" aria-live="polite"></div>
 
 <article>
- <h2>Il tuo obiettivo</h2>
- <p class="hint">I ritmi nascono dal tuo ritmo soglia e dalla tua riserva extra (la spinta sopra soglia) calcolati dai dati salvati in PACE LAB.</p>
+ <div class="ios-card-head">
+  <span class="ios-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+  <div>
+   <h2>Il tuo obiettivo</h2>
+   <p class="hint">I ritmi nascono dal tuo ritmo soglia e dalla tua riserva extra (la spinta sopra soglia) calcolati dai dati salvati in PACE LAB.</p>
+  </div>
+ </div>
  <div class="grid mt">
-  <label>Distanza di gara<select id="gd"><option value="400">400 m</option><option value="800">800 m</option><option value="1500">1500 m</option><option value="3000">3 km</option><option value="5000" selected>5 km</option><option value="10000">10 km</option></select></label>
+  <label class="ios-select-wrap">Distanza di gara<select id="gd"><option value="400">400 m</option><option value="800">800 m</option><option value="1500">1500 m</option><option value="3000">3 km</option><option value="5000" selected>5 km</option><option value="10000">10 km</option></select></label>
   <label>Tempo obiettivo (facoltativo)<input id="gt" inputmode="decimal" placeholder="es. 19:30"></label>
-  <label>Settimane disponibili<select id="wk"></select></label>
+  <label class="ios-select-wrap">Settimane disponibili<select id="wk"></select></label>
   <label>Data gara (facoltativa)<input id="gdate" type="date"></label>
-  <label>Giorni di corsa a settimana<select id="dpw"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
-  <label>Livello<select id="lvl"><option value="0.75">Principiante</option><option value="1" selected>Intermedio</option><option value="1.25">Avanzato</option></select></label>
+  <label class="ios-select-wrap">Giorni di corsa a settimana<select id="dpw"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+  <label class="ios-select-wrap">Livello<select id="lvl"><option value="0.75">Principiante</option><option value="1" selected>Intermedio</option><option value="1.25">Avanzato</option></select></label>
   <label>Corsa facile tipica (minuti)<input id="em" type="number" inputmode="numeric" value="35" min="15" max="90"></label>
  </div>
  <div id="fb" hidden>
@@ -41,9 +46,9 @@ a.back{color:var(--acc2);font-size:13px;text-decoration:none;font-weight:600}
 </article>
 
 <div id="out"></div>
-<footer class="hint" style="text-align:center">Adatta sempre carichi e recuperi a sonno, stanchezza e sensazioni reali.</footer>
+<footer class="hint app-footer">Adatta sempre carichi e recuperi a sonno, stanchezza e sensazioni reali.</footer>
 </main>
-<script src="model.js"></script>
+<script src="model.js?v=19"></script>
 <script>
 (() => {
 'use strict';
