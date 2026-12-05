@@ -14,7 +14,7 @@
 </head>
 <body>
 <main>
-<header><p>RUNNING PERFORMANCE LAB</p><h1>PACE LAB</h1><span>Previsioni trasparenti da 400 m a 10 km</span></header>
+<header><p>RUNNING PERFORMANCE LAB</p><h1>PACE LAB</h1><span>Tempi stimati e consigli pratici da 400 m a 10 km</span></header>
 <div id="message" role="status" aria-live="polite"></div>
 
 <template id="cond">
@@ -29,6 +29,7 @@
 <section id="add" class="tab">
  <article>
   <h2 id="formTitle">Cosa vuoi registrare?</h2>
+  <p class="hint">Consiglio: più gare o test a tutta metti, più le previsioni sono precise. Le ripetute aiutano, ma da sole sono una stima indicativa.</p>
   <div class="seg"><button type="button" data-kind="race" class="on">Gara o test</button><button type="button" data-kind="session">Ripetute</button></div>
   <form id="recordForm">
    <label>Data<input name="date" type="date" required></label>
@@ -38,15 +39,15 @@
     <label>Sforzo<select name="effort"><option value="max">Massimale / gara</option><option value="hard">Molto impegnativo</option><option value="controlled">Controllato</option></select></label>
    </div>
    <div id="sessF" hidden>
-    <label>Fatica percepita della seduta (1–10)<input name="rpe" type="number" inputmode="numeric" min="1" max="10" value="8"></label>
-    <p class="hint">Ogni riga è indipendente: distanza, tempo e recupero dopo la ripetuta (500 / 600 / 700 con recuperi diversi). Recupero 0 = tratto continuo senza pausa. Il dislivello si intende totale della seduta.</p>
+    <label>Fatica percepita a fine seduta (1–10)<input name="rpe" type="number" inputmode="numeric" min="1" max="10" value="8"></label>
+    <p class="hint">Ogni riga è una prova: inserisci metri, tempo e recupero dopo (0 = nessuna pausa, tratto continuo). Il dislivello vale per l'intera seduta.</p>
     <div id="reps"></div>
     <div id="sum" class="s"></div>
     <div class="row"><button type="button" id="addRep" class="sec">+ Ripetuta</button><button type="button" id="dupRep" class="sec">Duplica ultima</button></div>
    </div>
-   <h3>Condizioni</h3>
+   <h3>Condizioni del giorno</h3>
    <div id="addCond"></div>
-   <label>Note (facoltative)<input name="notes" maxlength="500"></label>
+   <label>Note (facoltative — es. vento, gambe pesanti, sensazioni)<input name="notes" maxlength="500"></label>
    <div class="row">
     <button type="submit" id="submitBtn">Salva</button>
     <button type="button" id="cancelEditBtn" class="sec" hidden>Annulla modifica</button>
@@ -58,18 +59,21 @@
 <section id="forecast" class="tab" hidden>
  <article>
   <h2>Previsione</h2>
-  <p class="hint">Gare e test pesano di più; le ripetute entrano nel modello come informazione parziale, in base a recuperi e fatica percepita.</p>
+  <p class="hint">Le gare e i test massimali pesano di più; le ripetute rifiniscono la stima in base a quanto hai recuperato e a quanto ti sono sembrate dure.</p>
   <div class="grid"><label>Distanza obiettivo<select id="target"></select></label><label>Il tuo tempo obiettivo (facoltativo)<input id="goalT" inputmode="decimal" placeholder="es. 19:30"></label></div>
   <h3>Condizioni di gara</h3>
   <div id="fcCond"></div>
-  <label class="sw"><input type="checkbox" id="corr" checked>Applica correzioni (scarpa, superficie, dislivello, caldo)</label>
+  <label class="sw"><input type="checkbox" id="corr" checked>Applica correzioni (scarpa, superficie, salita, caldo/freddo)</label>
   <div id="fOut"></div>
   <div id="goalOut"></div>
-  <details><summary>Come leggere i numeri</summary>
-   <p><b>Fascia 80%</b>: intervallo in cui, in base ai tuoi dati, cade il tempo con probabilità indicativa dell'80%.<br><b>Velocità critica (CS)</b>: il ritmo massimo sostenibile "a lungo"; <b>D′</b>: la riserva di metri che puoi spendere sopra CS.<br><b>Mix CS+D′ / Riegel</b>: pesatura adattiva in base alla distanza target e all'affidabilità storica.<br><b>Correzioni</b>: coefficienti medi calibrati e smorzati sulle pendenze ripide e modulati sulla distanza per temperatura; non sono valori personali.</p>
+  <details><summary>Guida pratica: come leggere i numeri e gestirli</summary>
+   <p><b>Fascia 80%</b>: intervallo realistico in cui può cadere il tuo tempo in condizioni simili. Se hai pochi dati, è più larga: un test massimale la restringe.<br>
+   <b>Ritmo soglia / velocità critica (CS)</b>: il ritmo più veloce che riesci a sostenere a lungo con un controllo alto del fiato. In gara su 5–10 km parti vicino o appena sotto questo riferimento.<br>
+   <b>Riserva extra (D′)</b>: i metri di "spinta" che hai sopra il ritmo soglia prima di imballarti. Se è alta, hai buon cambio di ritmo e sprint finale; se è bassa, punta a un passo regolare senza strappi.<br>
+   <b>Correzioni</b>: stime medie su salite, caldo e scarpe: usale come orientamento, non come regola assoluta.</p>
   </details>
   <h3>Piano gara</h3>
-  <label>Andamento<select id="style"><option value="even">Ritmo costante</option><option value="negative">Seconda metà più veloce (−1,5%)</option></select></label>
+  <label>Strategia di ritmo<select id="style"><option value="even">Ritmo costante (più sicuro su quasi tutte le distanze)</option><option value="negative">Seconda metà più veloce (−1,5%, se parti cauto)</option></select></label>
   <div id="planOut"></div>
  </article>
 </section>
@@ -77,17 +81,20 @@
 <section id="train" class="tab" hidden>
  <article>
   <h2>Ritmi per le ripetute</h2>
-  <p class="hint">Scrivi la serie che vuoi fare (anche con distanze e recuperi diversi): ti dico il tempo di ogni ripetuta in quattro zone di intensità.</p>
+  <p class="hint">Imposta la serie che vuoi correre (anche con distanze e recuperi diversi): ottieni i tempi indicativi per zona e un consiglio su come gestirla.</p>
   <div id="trRows"></div>
   <div class="row"><button type="button" id="trAdd" class="sec">+ Ripetuta</button><button type="button" id="trDup" class="sec">Duplica ultima</button></div>
   <div class="row"><button type="button" id="trCalc">Calcola ritmi</button></div>
   <div id="trOut"></div>
-  <details><summary>Cosa significano le zone</summary><p><b>Soglia</b>: ritmo molto vicino alla velocità critica. <b>VO₂max</b>: tipico di ripetute da 3–5 min. <b>Veloci</b>: ripetute brevi e dure. <b>Massimale</b>: a fine serie hai finito la riserva D′. I tempi sono stime dal tuo modello: controlla la fatica reale.</p></details>
+  <details><summary>Come usare le zone senza bruciarti</summary><p><b>Soglia</b>: ritmo duro ma gestibile, utile per costruire tenuta. Finisci la serie avendo ancora margine.<br>
+  <b>VO₂max</b>: respirazione molto impegnata, tipico di ripetute da 2–5 minuti. Tieni lo stesso passo dall'inizio alla fine: se cali nettamente, eri partito troppo forte.<br>
+  <b>Veloci</b>: tratti brillanti per reattività e cambio di ritmo. Recupera bene tra le prove per mantenere qualità ed elasticità.<br>
+  <b>Massimale</b>: sforzo al limite che svuota la riserva extra (D′). Da usare solo occasionalmente e ben riposati, non in ogni seduta.</p></details>
  </article>
  <article>
   <h2>Prossima seduta consigliata</h2>
-  <p class="hint">Suggerimenti calibrati sul tuo profilo attuale (CS, D′, tenuta e gare/ripetute registrate) con tempi già pronti.</p>
-  <div id="recSessionsOut"><p class="hint">Apri la scheda o calcola i ritmi per vedere le proposte mirate sul tuo profilo.</p></div>
+  <p class="hint">Tre proposte pensate sul tuo profilo attuale: clicca "Carica serie nei calcoli" per vedere subito i tempi nelle varie zone.</p>
+  <div id="recSessionsOut"><p class="hint">Apri la scheda o premi "Calcola ritmi" per vedere le sedute consigliate.</p></div>
  </article>
 </section>
 
@@ -107,10 +114,10 @@
   <div class="row">
    <button type="button" id="exportB" class="sec">Esporta</button>
    <label for="imp" class="file" role="button" tabindex="0">Importa</label>
-   <input id="imp" type="file" accept="application/json" hidden tabindex="-1">
+   <input id="imp" type="file" accept="application/json" hidden tabindex="1">
    <button type="button" id="clearB" class="danger">Cancella tutto</button>
   </div>
-  <p class="hint">I dati restano su questo dispositivo: esporta un backup ogni tanto.</p>
+  <p class="hint">I dati restano salvati solo su questo dispositivo: esporta un file JSON ogni tanto per non perderli.</p>
  </article>
 </section>
 
@@ -118,7 +125,7 @@
  <iframe id="planFrame" title="Piano di allenamento" src="allenamenti.html?embed=1" loading="lazy" style="display:block;width:100%;height:calc(100dvh - 150px);min-height:480px;border:0;margin-top:6px"></iframe>
 </section>
 
-<footer class="hint" style="text-align:center">Stime indicative: verifica sempre con allenatore, salute e condizioni reali.</footer>
+<footer class="hint" style="text-align:center">Indicazioni pratiche per allenarti con criterio: ascolta sempre fatica, sonno e segnali del corpo.</footer>
 </main>
 <nav class="bar"><button type="button" data-tab="add" class="on">Inserisci</button><button type="button" data-tab="forecast">Previsione</button><button type="button" data-tab="train">Allenamento</button><button type="button" data-tab="history">Storico</button><button type="button" data-tab="plan">Piano</button></nav>
 <script src="error-handler.js?v=16"></script>
