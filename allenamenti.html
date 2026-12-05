@@ -16,13 +16,13 @@ a.back{color:var(--acc2);font-size:13px;text-decoration:none;font-weight:600}
 </head>
 <body>
 <main>
-<header><p>RUNNING PERFORMANCE LAB</p><h1>Piano di allenamento</h1><span>Programma a settimane costruito sui tuoi dati di PACE LAB</span></header>
+<header><p>RUNNING PERFORMANCE LAB</p><h1>Piano di allenamento</h1><span>Programma a settimane basato sui tuoi dati di PACE LAB</span></header>
 <p><a class="back" href="./">← Torna a PACE LAB</a></p>
 <div id="message" role="status" aria-live="polite"></div>
 
 <article>
  <h2>Il tuo obiettivo</h2>
- <p class="hint">I ritmi vengono calcolati dal tuo profilo (velocità critica e D′) letto dai dati salvati in PACE LAB su questo dispositivo.</p>
+ <p class="hint">I ritmi nascono dal tuo ritmo soglia e dalla tua riserva extra (la spinta sopra soglia) calcolati dai dati salvati in PACE LAB.</p>
  <div class="grid mt">
   <label>Distanza di gara<select id="gd"><option value="400">400 m</option><option value="800">800 m</option><option value="1500">1500 m</option><option value="3000">3 km</option><option value="5000" selected>5 km</option><option value="10000">10 km</option></select></label>
   <label>Tempo obiettivo (facoltativo)<input id="gt" inputmode="decimal" placeholder="es. 19:30"></label>
@@ -34,14 +34,14 @@ a.back{color:var(--acc2);font-size:13px;text-decoration:none;font-weight:600}
  </div>
  <div id="fb" hidden>
   <h3>Nessun dato trovato su questo dispositivo</h3>
-  <p class="hint">Inserisci una gara o un test recente e massimale: userò quello per calcolare i ritmi.</p>
+  <p class="hint">Inserisci una gara o un test recente fatto a tutta: ti servirà come base per impostare i ritmi.</p>
   <div class="grid"><label>Distanza (m)<input id="fbd" type="number" inputmode="numeric" value="3000" min="400" max="10000"></label><label>Tempo<input id="fbt" inputmode="decimal" placeholder="12:30"></label></div>
  </div>
  <div class="row"><button id="go">Crea piano</button><button id="copy" class="sec" hidden>Copia testo</button></div>
 </article>
 
 <div id="out"></div>
-<footer class="hint" style="text-align:center">Piano indicativo, non un parere medico: adatta carichi e recuperi a come ti senti.</footer>
+<footer class="hint" style="text-align:center">Adatta sempre carichi e recuperi a sonno, stanchezza e sensazioni reali.</footer>
 </main>
 <script src="model.js"></script>
 <script>
@@ -62,20 +62,19 @@ const DAYN = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'], MESI = ['gen', '
 const DAYS = { 2: [2, 6], 3: [1, 3, 6], 4: [1, 3, 4, 6], 5: [0, 1, 3, 5, 6], 6: [0, 1, 2, 3, 5, 6] };
 const SLOTS = { 2: ['Q1', 'L'], 3: ['Q1', 'Q2', 'L'], 4: ['Q1', 'F', 'Q2', 'L'], 5: ['Q1', 'F', 'Q2', 'F', 'L'], 6: ['Q1', 'F', 'Q2', 'F', 'Q3', 'L'] };
 
-/* ---------- libreria di sedute: z = zona di intensità, d = distanza, n = [ripetute min, max], rec = recupero (s) ---------- */
 const LIB = {
-  strides: { t: 'Allunghi e velocità di base', z: 'veloce', d: 200, n: [6, 10], rec: 60, note: 'Veloci ma rilassati, tecnica sciolta. Recupero camminando.' },
-  vo2s: { t: 'VO₂max brevi', z: 'vo2', d: 400, n: [8, 12], rec: 60, note: 'Regolari: l\'ultima uguale alla prima.' },
-  vo2m: { t: 'VO₂max medie', z: 'vo2', d: 800, n: [5, 8], rec: 100, note: 'Fatica alta ma controllata, non partire troppo forte.' },
-  vo2l: { t: 'VO₂max lunghe', z: 'vo2', d: 1000, n: [4, 6], rec: 120, note: 'Seduta chiave per la tenuta sui 3–10 km.' },
-  vo2xl: { t: 'VO₂max 1200 m', z: 'vo2', d: 1200, n: [3, 5], rec: 150, note: 'Resta sul ritmo indicato anche quando fatichi.' },
-  pyr: { t: 'Piramide 400-800-1200-800-400', z: 'vo2', shape: [400, 800, 1200, 800, 400], rec: 90, note: 'Un solo ritmo su tutta la piramide; recupero uguale tra le prove.' },
-  mix: { t: 'Serie mista 500-600-700', z: 'vo2', shape: [500, 600, 700, 600, 500], rec: 90, note: 'Distanze diverse, stesso ritmo: simula i cambi di una gara tattica.' },
-  speed: { t: 'Velocità', z: 'veloce', d: 300, n: [5, 8], rec: 150, note: 'Recupero lungo: qualità, non fiatone.' },
-  sp500: { t: 'Velocità prolungata', z: 'veloce', d: 500, n: [3, 5], rec: 180, note: 'Ritmo vicino a quello di gara breve.' },
-  thrS: { t: 'Soglia a ripetute', z: 'soglia', d: 1000, n: [4, 6], rec: 60, note: 'Ritmo "duro ma sostenibile": respiri a fatica ma controlli.' },
-  thrL: { t: 'Soglia lunga', z: 'soglia', d: 2000, n: [2, 4], rec: 120, note: 'Blocchi lunghi alla velocità critica.' },
-  tempo: { t: 'Tempo continuo', z: 'soglia', n: [1, 1], dr: [2400, 5000], rec: 0, note: 'Un blocco unico a ritmo costante.' }
+  strides: { t: 'Allunghi e velocità di base', z: 'veloce', d: 200, n: [6, 10], rec: 60, note: 'Ritmo brillante ma sciolto, mai a strappo. Recupera camminando per tenere la qualità.' },
+  vo2s: { t: 'VO₂max brevi', z: 'vo2', d: 400, n: [8, 12], rec: 60, note: 'Cerca regolarità: l\'ultima ripetuta deve venire vicino al ritmo della prima.' },
+  vo2m: { t: 'VO₂max medie', z: 'vo2', d: 800, n: [5, 8], rec: 100, note: 'Fatica alta ma sotto controllo: non partire troppo forte nei primi 200 m.' },
+  vo2l: { t: 'VO₂max lunghe', z: 'vo2', d: 1000, n: [4, 6], rec: 120, note: 'Ottima per abituarti alla fatica sostenuta sui 3–10 km: tieni il passo con calma.' },
+  vo2xl: { t: 'VO₂max 1200 m', z: 'vo2', d: 1200, n: [3, 5], rec: 150, note: 'Resta sul ritmo indicato anche quando sale la fatica finale.' },
+  pyr: { t: 'Piramide 400-800-1200-800-400', z: 'vo2', shape: [400, 800, 1200, 800, 400], rec: 90, note: 'Stesso ritmo su tutta la piramide: gestisci il tratto centrale senza sprecare energie.' },
+  mix: { t: 'Serie mista 500-600-700', z: 'vo2', shape: [500, 600, 700, 600, 500], rec: 90, note: 'Distanze diverse allo stesso ritmo: ti aiuta a gestire i cambi di ritmo in gara.' },
+  speed: { t: 'Velocità', z: 'veloce', d: 300, n: [5, 8], rec: 150, note: 'Recupero lungo: l\'obiettivo è spinta e fluidità, non accumulare fiatone.' },
+  sp500: { t: 'Velocità prolungata', z: 'veloce', d: 500, n: [3, 5], rec: 180, note: 'Ritmo vivo e reattivo, utile per chiudere forte o gestire tratti veloci.' },
+  thrS: { t: 'Soglia a ripetute', z: 'soglia', d: 1000, n: [4, 6], rec: 60, note: 'Ritmo "duro ma sostenibile": respiri impegnati ma riesci a restare regolare.' },
+  thrL: { t: 'Soglia lunga', z: 'soglia', d: 2000, n: [2, 4], rec: 120, note: 'Blocchi lunghi vicino al ritmo soglia per costruire continuità mentale e muscolare.' },
+  tempo: { t: 'Tempo continuo', z: 'soglia', n: [1, 1], dr: [2400, 5000], rec: 0, note: 'Un tratto unico a ritmo costante: parti prudente e trova il tuo passo.' }
 };
 const PH = {
   sprint: { b: [['strides'], ['vo2m']], s: [['vo2s', 'speed'], ['speed', 'vo2m']], p: [['sp500', 'speed'], ['race', 'sp500']], r: [['speed'], ['race']] },
@@ -94,7 +93,7 @@ const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString
 let lastText = '';
 
 function build() {
-  loadRecs(); // rilegge i dati: se hai inserito prove da poco, le usa
+  loadRecs();
   const goalD = +$('#gd').value, days = +$('#dpw').value, lvl = +$('#lvl').value, easyMin = clamp(+$('#em').value || 35, 15, 90), target = tm($('#gt').value);
   let list = recs.slice();
   if (!list.length) {
@@ -110,7 +109,6 @@ function build() {
   const cls = goalD <= 800 ? 'sprint' : goalD <= 3000 ? 'mid' : goalD <= 5000 ? 'five' : 'ten';
   const dates = list.map(r => Date.parse(r.date)).filter(isFinite), gap = dates.length ? (Date.now() - Math.max(...dates)) / 864e5 : 0;
 
-  // settimane e data di inizio (primo lunedì utile)
   const t0 = new Date(); t0.setHours(0, 0, 0, 0); const start = new Date(t0); start.setDate(t0.getDate() + (8 - (t0.getDay() || 7)) % 7);
   let N = +$('#wk').value; const gd = $('#gdate').value;
   if (gd) { const dd = Math.ceil((Date.parse(gd) - start) / 6048e5); if (!(dd >= 1)) return msg('La data gara deve essere almeno la settimana prossima.'); N = clamp(dd, 4, 16); }
@@ -118,9 +116,9 @@ function build() {
   const phaseOf = w => w === tap ? ['r', 'Rifinitura'] : w < base ? ['b', 'Base'] : w < base + dev ? ['s', 'Sviluppo'] : ['p', 'Specifico'];
 
   const spec = key => key === 'race'
-    ? { t: 'Ritmo gara', z: 'race', d: goalD <= 800 ? 200 : goalD <= 1500 ? 400 : goalD <= 3000 ? 600 : goalD <= 5000 ? 1000 : 2000, n: goalD <= 3000 ? [3, 6] : goalD <= 5000 ? [3, 5] : [2, 4], rec: goalD <= 1500 ? 120 : goalD <= 3000 ? 90 : goalD <= 5000 ? 75 : 60, note: 'Al ritmo che vuoi tenere in gara: regolare dalla prima all\'ultima.' }
+    ? { t: 'Ritmo gara', z: 'race', d: goalD <= 800 ? 200 : goalD <= 1500 ? 400 : goalD <= 3000 ? 600 : goalD <= 5000 ? 1000 : 2000, n: goalD <= 3000 ? [3, 6] : goalD <= 5000 ? [3, 5] : [2, 4], rec: goalD <= 1500 ? 120 : goalD <= 3000 ? 90 : goalD <= 5000 ? 75 : 60, note: 'Prova il passo che vuoi tenere in gara: punta a chiudere l\'ultima prova senza perdere ritmo.' }
     : LIB[key];
-  function hard(key, p, wf, wInPh) {
+  function hard(key, p, wf) {
     const S = spec(key); let reps;
     if (S.shape) { const sh = wf < .8 ? S.shape.slice(1, -1) : S.shape; reps = sh.map((d, i) => ({ distance: d, recovery: i < sh.length - 1 ? S.rec : 0 })); }
     else {
@@ -131,11 +129,11 @@ function build() {
     const tot = reps.reduce((a, r) => a + r.distance, 0), L = [];
     if (S.shape) L.push(reps.map((r, i) => `${r.distance} m in ${fmt(sec[i])}`).join(' · '));
     else L.push(`${reps.length} × ${reps[0].distance} m in ${fmt(sec[0])} (${pc(sec[0] / reps[0].distance * 1000)})`);
-    L.push(`Recupero ${S.rec} s ${S.z === 'soglia' ? 'a trotto lento' : 'camminando o trotto'} · volume veloce ${(tot / 1000).toFixed(1).replace('.', ',')} km`, S.note, 'Prima: 15′ facili + 4 allunghi · dopo: 10′ defaticamento');
+    L.push(`Recupero ${S.rec} s ${S.z === 'soglia' ? 'a trotto lento' : 'camminando o trotto'} · volume veloce ${(tot / 1000).toFixed(1).replace('.', ',')} km`, S.note, 'Consiglio: 15′ facili + 4 allunghi prima, 10′ defaticamento dopo');
     return { title: S.t, lines: L, kind: 'q' };
   }
-  const easy = (wf, ph) => { const min = Math.max(20, Math.round(easyMin * lvlE * wf / 5) * 5); return { title: 'Corsa facile', kind: 'e', lines: [`${min}′ · circa ${(min * 60 * .78 * fit.cs / 1000).toFixed(1).replace('.', ',')} km · ritmo ${pc(1000 / (.82 * fit.cs))}–${pc(1000 / (.74 * fit.cs))}`, 'Devi riuscire a parlare.' + (ph === 'b' || ph === 's' ? ' Chiudi con 4–6 allunghi da 15″.' : '')] }; };
-  const long = (p, wf) => { const [a, b] = LONG[cls], min = Math.max(30, Math.round(lerp(a, b, p) * lvlE * wf / 5) * 5); return { title: 'Lungo', kind: 'e', lines: [`${min}′ · circa ${(min * 60 * .83 * fit.cs / 1000).toFixed(1).replace('.', ',')} km · ritmo ${pc(1000 / (.86 * fit.cs))}–${pc(1000 / (.80 * fit.cs))}`, 'Costante, senza forzare: costruisce la base aerobica.'] }; };
+  const easy = (wf, ph) => { const min = Math.max(20, Math.round(easyMin * lvlE * wf / 5) * 5); return { title: 'Corsa facile', kind: 'e', lines: [`${min}′ · circa ${(min * 60 * .78 * fit.cs / 1000).toFixed(1).replace('.', ',')} km · ritmo ${pc(1000 / (.82 * fit.cs))}–${pc(1000 / (.74 * fit.cs))}`, 'Devi riuscire a parlare a frasi sciolte: se hai il fiatone, rallenta.' + (ph === 'b' || ph === 's' ? ' Chiudi con 4–6 allunghi da 15″.' : '')] }; };
+  const long = (p, wf) => { const [a, b] = LONG[cls], min = Math.max(30, Math.round(lerp(a, b, p) * lvlE * wf / 5) * 5); return { title: 'Lungo', kind: 'e', lines: [`${min}′ · circa ${(min * 60 * .83 * fit.cs / 1000).toFixed(1).replace('.', ',')} km · ritmo ${pc(1000 / (.86 * fit.cs))}–${pc(1000 / (.80 * fit.cs))}`, 'Costante e rilassato: costruisce resistenza senza svuotarti prima della settimana.' ] }; };
 
   const weeks = [], testW = Math.floor(tap / 2), needTest = m.B.R.length < 3;
   for (let w = 0; w < N; w++) {
@@ -144,28 +142,27 @@ function build() {
     const ds = new Date(start); ds.setDate(start.getDate() + w * 7);
     const sessions = SLOTS[days].map((slot, i) => {
       const day = DAYN[DAYS[days][i]]; let s;
-      if (taper && slot === 'L') s = { title: `GARA · ${lab(goalD)}`, kind: 'g', lines: [`Obiettivo ${fmt(target > 0 ? target : pr.seconds)} (${pc(rp)}) · previsione ${fmt(pr.seconds)}, fascia ${fmt(pr.low)}–${fmt(pr.high)}`, 'Riscaldamento breve (10–15′ + 3 allunghi), poi ritmo regolare.'] };
+      if (taper && slot === 'L') s = { title: `GARA · ${lab(goalD)}`, kind: 'g', lines: [`Obiettivo ${fmt(target > 0 ? target : pr.seconds)} (${pc(rp)}) · previsione ${fmt(pr.seconds)}, fascia probabile ${fmt(pr.low)}–${fmt(pr.high)}`, 'Riscaldamento breve (10–15′ + 3 allunghi), poi parti regolare senza farti trascinare.'] };
       else if (slot === 'Q1') s = hard(PH[cls][pk][0][wIn % PH[cls][pk][0].length], p, wf);
       else if (slot === 'Q2') {
-        if (needTest && w === testW && !taper) { const td = goalD <= 1500 ? 1500 : goalD <= 5000 ? 3000 : 5000; s = { title: 'Test massimale (calibra il modello)', kind: 'g', lines: [`${lab(td)} a tutta, ritmo regolare dopo un buon riscaldamento.`, 'Poi inseriscilo in PACE LAB come "Massimale": le previsioni diventano più affidabili.'] }; }
+        if (needTest && w === testW && !taper) { const td = goalD <= 1500 ? 1500 : goalD <= 5000 ? 3000 : 5000; s = { title: 'Test massimale (rende le stime più precise)', kind: 'g', lines: [`${lab(td)} a tutta, ritmo regolare dopo un buon riscaldamento.`, 'Salvalo in PACE LAB come "Massimale": così il modello calibra meglio soglia e riserva extra.'] }; }
         else s = hard(PH[cls][pk][1][wIn % PH[cls][pk][1].length], p, wf);
       } else if (slot === 'Q3') s = hard(pk === 'b' || taper ? 'strides' : 'mix', p, wf);
       else if (slot === 'F') s = easy(wf, pk);
       else s = long(p, wf);
       return s ? { day, ...s } : { day, ...easy(wf, pk) };
     });
-    weeks.push({ n: w + 1, phase: pn, start: `${ds.getDate()} ${MESI[ds.getMonth()]}`, note: taper ? 'settimana di gara: meno volume, stessa intensità' : recW ? 'settimana di scarico (−28%)' : ramp ? 'ripresa graduale' : '', sessions });
+    weeks.push({ n: w + 1, phase: pn, start: `${ds.getDate()} ${MESI[ds.getMonth()]}`, note: taper ? 'settimana di gara: meno volume, gambe fresche' : recW ? 'settimana di scarico (−28%): lascia assorbire il lavoro' : ramp ? 'ripresa graduale: non forzare i primi giorni' : '', sessions });
   }
 
-  // riepilogo ritmi personali
   const zp = z => { const pl = tp([{ distance: 1000, recovery: 0 }], z); return pl ? pc(pl.reps[0].pace) : '—'; };
   const zones = [['Facile', `${pc(1000 / (.82 * fit.cs))}–${pc(1000 / (.74 * fit.cs))}`], ['Lungo', `${pc(1000 / (.86 * fit.cs))}–${pc(1000 / (.80 * fit.cs))}`], ['Soglia', zp('soglia')], ['VO₂max', zp('vo2')], ['Veloci', zp('veloce')], [`Gara ${lab(goalD)}`, pc(rp)]];
-  const chips = [`<span class="chip">Velocità critica ${pc(1000 / fit.cs)} · D′ ≈ ${Math.round(fit.dPrime)} m</span>`, `<span class="chip">${m.B.R.length} gare/test + ${m.B.S.length} sedute</span>`];
-  if (!m.B.R.length) chips.push('<span class="chip warn">Solo ripetute: ritmi approssimativi</span>');
+  const chips = [`<span class="chip">Ritmo soglia ${pc(1000 / fit.cs)} · Riserva extra ≈ ${Math.round(fit.dPrime)} m</span>`, `<span class="chip">${m.B.R.length} gare/test + ${m.B.S.length} sedute</span>`];
+  if (!m.B.R.length) chips.push('<span class="chip warn">Solo ripetute: aggiungi un test massimale per maggiore precisione</span>');
   if (gap > 21) chips.push(`<span class="chip warn">Ultima prova ${Math.round(gap)} giorni fa: ripresa graduale</span>`);
-  if (target > 0 && target < pr.low) chips.push('<span class="chip warn">Obiettivo più veloce della fascia prevista: ambizioso</span>');
-  if (target > 0 && target > pr.high) chips.push('<span class="chip">Obiettivo più prudente della previsione</span>');
-  if (needTest) chips.push('<span class="chip">Ho inserito un test a metà piano per calibrare il modello</span>');
+  if (target > 0 && target < pr.low) chips.push('<span class="chip warn">Obiettivo sfidante: costruisci la base con pazienza</span>');
+  if (target > 0 && target > pr.high) chips.push('<span class="chip">Obiettivo realistico rispetto alla stima attuale</span>');
+  if (needTest) chips.push('<span class="chip">Test a metà piano inserito per calibrare il profilo</span>');
 
   let html = `<article><h2>I tuoi ritmi</h2><div>${chips.join('')}</div><table class="zt"><tbody>${zones.map(([a, b]) => `<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('')}</tbody></table></article>`;
   let txt = `PIANO ${lab(goalD)} · ${N} settimane · ${days} giorni/sett.\n` + zones.map(([a, b]) => `${a}: ${b}`).join('\n') + '\n';
