@@ -5,7 +5,7 @@
 (function (root) {
 'use strict';
 const DAY = 864e5, TARGETS = [400, 800, 1500, 3000, 5000, 10000];
-const P = { tau: 400, jog: 1.25, tau0: 25, k: .07, hl: 55, dp: 200, dpS: .4, csPrior: 4.0, csS: .22, sR: .02, sW: .25, sess: .6 };
+const P = { tau: 400, jog: 1.25, tau0: 25, k: .07, hl: 55, dp: 170, dpS: .26, csPrior: 3.85, csS: .18, sR: .02, sW: .25, sess: .6 };
 const SHOE = { norm: 1, normale: 1, light: .99, leggera: .99, spike: .985, chiodata: .985, carbon: .975, carbonio: .975, worn: 1.01, usurata: 1.01 };
 const SURF = { pista: 1, asfalto: 1, strada: 1, sterrato: 1.03, erba: 1.05, trail: 1.08 };
 const EF = { max: [1, 1], hard: [.6, .985], controlled: [.3, .95] }; // [peso, moltiplicatore tempo]
@@ -321,7 +321,7 @@ function atB(B, d, cf, bt, condSpread = 0) {
   let shortAnaerobicPen = 0;
   if (d <= 800 && (B.R.length === 0 || minD > 1000)) {
     const distFactor = Math.max(0, (1000 - d) / 600);
-    shortAnaerobicPen = (B.R.length === 0 ? 0.055 : 0.025) * distFactor;
+    shortAnaerobicPen = (B.R.length === 0 ? 0.115 : 0.025) * distFactor;
   }
   const sec = Math.exp(mu) * cf * (1 + pen + shortAnaerobicPen);
   return {
