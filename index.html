@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1512">
+<meta name="color-scheme" content="dark light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+<link rel="stylesheet" href="styles.css?v=16">
+<title>PACE LAB</title>
+</head>
+<body>
+<main>
+<header><p>RUNNING PERFORMANCE LAB</p><h1>PACE LAB</h1><span>Previsioni trasparenti da 400 m a 10 km</span></header>
+<div id="message" role="status" aria-live="polite"></div>
+
+<template id="cond">
+ <div class="grid">
+  <label>Superficie<select name="surface"></select></label>
+  <label>Scarpa<select name="shoe"></select></label>
+  <label>Temperatura (°C)<input name="temp" type="number" inputmode="decimal" value="15" min="-30" max="50"></label>
+  <label>Dislivello + (m)<input name="gain" type="number" inputmode="numeric" value="0" min="0" max="5000"></label>
+ </div>
+</template>
+
+<section id="add" class="tab">
+ <article>
+  <h2 id="formTitle">Cosa vuoi registrare?</h2>
+  <div class="seg"><button type="button" data-kind="race" class="on">Gara o test</button><button type="button" data-kind="session">Ripetute</button></div>
+  <form id="recordForm">
+   <label>Data<input name="date" type="date" required></label>
+   <div id="raceF" class="grid">
+    <label>Distanza (m)<input name="distance" type="number" inputmode="numeric" min="400" max="10000" step="10" value="3000"></label>
+    <label>Tempo (m:ss, anche 58,4)<input name="time" inputmode="decimal" placeholder="12:34"></label>
+    <label>Sforzo<select name="effort"><option value="max">Massimale / gara</option><option value="hard">Molto impegnativo</option><option value="controlled">Controllato</option></select></label>
+   </div>
+   <div id="sessF" hidden>
+    <label>Fatica percepita della seduta (1–10)<input name="rpe" type="number" inputmode="numeric" min="1" max="10" value="8"></label>
+    <p class="hint">Ogni riga è indipendente: distanza, tempo e recupero dopo la ripetuta (500 / 600 / 700 con recuperi diversi). Recupero 0 = tratto continuo senza pausa. Il dislivello si intende totale della seduta.</p>
+    <div id="reps"></div>
+    <div id="sum" class="s"></div>
+    <div class="row"><button type="button" id="addRep" class="sec">+ Ripetuta</button><button type="button" id="dupRep" class="sec">Duplica ultima</button></div>
+   </div>
+   <h3>Condizioni</h3>
+   <div id="addCond"></div>
+   <label>Note (facoltative)<input name="notes" maxlength="500"></label>
+   <div class="row">
+    <button type="submit" id="submitBtn">Salva</button>
+    <button type="button" id="cancelEditBtn" class="sec" hidden>Annulla modifica</button>
+   </div>
+  </form>
+ </article>
+</section>
+
+<section id="forecast" class="tab" hidden>
+ <article>
+  <h2>Previsione</h2>
+  <p class="hint">Gare e test pesano di più; le ripetute entrano nel modello come informazione parziale, in base a recuperi e fatica percepita.</p>
+  <div class="grid"><label>Distanza obiettivo<select id="target"></select></label><label>Il tuo tempo obiettivo (facoltativo)<input id="goalT" inputmode="decimal" placeholder="es. 19:30"></label></div>
+  <h3>Condizioni di gara</h3>
+  <div id="fcCond"></div>
+  <label class="sw"><input type="checkbox" id="corr" checked>Applica correzioni (scarpa, superficie, dislivello, caldo)</label>
+  <div id="fOut"></div>
+  <div id="goalOut"></div>
+  <details><summary>Come leggere i numeri</summary>
+   <p><b>Fascia 80%</b>: intervallo in cui, in base ai tuoi dati, cade il tempo con probabilità indicativa dell'80%.<br><b>Velocità critica (CS)</b>: il ritmo massimo sostenibile "a lungo"; <b>D′</b>: la riserva di metri che puoi spendere sopra CS.<br><b>Mix CS+D′ / Riegel</b>: pesatura adattiva in base alla distanza target e all'affidabilità storica.<br><b>Correzioni</b>: coefficienti medi calibrati e smorzati sulle pendenze ripide e modulati sulla distanza per temperatura; non sono valori personali.</p>
+  </details>
+  <h3>Piano gara</h3>
+  <label>Andamento<select id="style"><option value="even">Ritmo costante</option><option value="negative">Seconda metà più veloce (−1,5%)</option></select></label>
+  <div id="planOut"></div>
+ </article>
+</section>
+
+<section id="train" class="tab" hidden>
+ <article>
+  <h2>Ritmi per le ripetute</h2>
+  <p class="hint">Scrivi la serie che vuoi fare (anche con distanze e recuperi diversi): ti dico il tempo di ogni ripetuta in quattro zone di intensità.</p>
+  <div id="trRows"></div>
+  <div class="row"><button type="button" id="trAdd" class="sec">+ Ripetuta</button><button type="button" id="trDup" class="sec">Duplica ultima</button></div>
+  <div class="row"><button type="button" id="trCalc">Calcola ritmi</button></div>
+  <div id="trOut"></div>
+  <details><summary>Cosa significano le zone</summary><p><b>Soglia</b>: ritmo molto vicino alla velocità critica. <b>VO₂max</b>: tipico di ripetute da 3–5 min. <b>Veloci</b>: ripetute brevi e dure. <b>Massimale</b>: a fine serie hai finito la riserva D′. I tempi sono stime dal tuo modello: controlla la fatica reale.</p></details>
+ </article>
+ <article>
+  <h2>Prossima seduta consigliata</h2>
+  <p class="hint">Suggerimenti calibrati sul tuo profilo attuale (CS, D′, tenuta e gare/ripetute registrate) con tempi già pronti.</p>
+  <div id="recSessionsOut"><p class="hint">Apri la scheda o calcola i ritmi per vedere le proposte mirate sul tuo profilo.</p></div>
+ </article>
+</section>
+
+<section id="history" class="tab" hidden>
+ <article>
+  <h2>Storico</h2>
+  <div class="seg" role="group" aria-label="Filtro storico">
+   <button type="button" data-hfilter="all" class="on">Tutte</button>
+   <button type="button" data-hfilter="race">Gare/test</button>
+   <button type="button" data-hfilter="session">Ripetute</button>
+  </div>
+  <div id="hList"></div>
+ </article>
+ <article><h2>Record personali</h2><div id="pbList"></div></article>
+ <article><h2>Progressi nelle stesse ripetute</h2><div id="progList"></div></article>
+ <article><h2>Backup</h2>
+  <div class="row">
+   <button type="button" id="exportB" class="sec">Esporta</button>
+   <label for="imp" class="file" role="button" tabindex="0">Importa</label>
+   <input id="imp" type="file" accept="application/json" hidden tabindex="-1">
+   <button type="button" id="clearB" class="danger">Cancella tutto</button>
+  </div>
+  <p class="hint">I dati restano su questo dispositivo: esporta un backup ogni tanto.</p>
+ </article>
+</section>
+
+<footer class="hint" style="text-align:center">Stime indicative: verifica sempre con allenatore, salute e condizioni reali.</footer>
+</main>
+<nav class="bar"><button type="button" data-tab="add" class="on">Inserisci</button><button type="button" data-tab="forecast">Previsione</button><button type="button" data-tab="train">Allenamento</button><button type="button" data-tab="history">Storico</button></nav>
+<script src="error-handler.js?v=16"></script>
+<script src="model.js?v=16"></script>
+<script src="app.js?v=16"></script>
+</body>
+</html>
