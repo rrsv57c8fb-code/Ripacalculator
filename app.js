@@ -334,6 +334,7 @@ function renderF() {
   }
   if (p.onlyReps) ch.push('<span class="chip warn">Solo ripetute: stima poco affidabile</span>');
   if (p.extrapolated && !p.onlyReps) ch.push('<span class="chip warn">Distanza lontana da quelle provate</span>');
+  if (p.monotonicWarning) ch.push(`<span class="chip warn" title="${esc(p.monotonicWarning)}">Tempo corretto per coerenza tra distanze</span>`);
   if (!M.isKnownSurface(c.surface) && m.corrections) ch.push(`<span class="chip warn">Superficie "${esc(c.surface)}" non in tabella (1,00×)</span>`);
   if (m.corrections && Math.abs(adj) >= .5) ch.push(`<span class="chip">Correzioni condizioni ${adj > 0 ? '+' : '−'}${Math.abs(adj).toFixed(0)} s</span>`);
   ch.push(bt.n >= 3 ? `<span class="chip">Errore medio sulle tue ${bt.n} gare passate: ${bt.maePercent.toFixed(1)}%</span>` : `<span class="chip">Per misurare l'affidabilità servono almeno 3 gare (ora ${bt.n})</span>`);
