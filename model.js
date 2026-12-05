@@ -1,4 +1,4 @@
-/* PACE LAB · model.js v4.0 (nessun DOM). Metri e secondi ovunque.
+/* PACE LAB · model.js v4.1 (nessun DOM). Metri e secondi ovunque.
    Browser: window.PaceModel · Node: require('./model.js')
    Motore ibrido: velocita' critica CS + riserva D' (bilancio con recupero esponenziale, lag breve e calo >30')
    combinato con Riegel personale tramite pesatura sensibile alla distanza, coerenza e backtest normalizzato. */
@@ -99,18 +99,25 @@ const timeFor = (m, d) => {
   return (lo + hi) / 2;
 };
 
+// Bilancio W' con recupero parziale:
+// - `last`: W' accumulato alla fine dell'ultima ripetuta (prima del recupero finale)
+// - `afterAll`: W' residuo dopo l'eventuale recupero dell'ultima ripetuta
+// - `mx`: picco di W' raggiunto durante la serie
 function wEnd(m, segs) {
-  let W = 0, mx = 0, last = 0;
+  let W = 0, mx = 0, end = 0;
   for (let i = 0; i < segs.length; i++) {
     const s = segs[i];
-    W += Math.max(0, s.d / s.t - m.cs) * s.t;
-    last = W;
+    const v = s.t > 0 ? s.d / s.t : 0;
+    W += Math.max(0, v - m.cs) * s.t;
+    end = W;
     mx = Math.max(mx, W);
-    if (i < segs.length - 1 && (s.rec || 0) > 0) {
-      W *= Math.exp(-s.rec / (P.tau * (s.jog ? P.jog : 1)));
+    const rec = Math.max(0, +(s.rec || 0));
+    if (rec > 0) {
+      const tauEff = P.tau * (s.jog ? P.jog : 1);
+      W *= Math.exp(-rec / tauEff);
     }
   }
-  return { last, mx };
+  return { last: end, afterAll: W, mx };
 }
 
 function maxPlausibleSpeed(distM) {
@@ -188,7 +195,8 @@ function fit(R, S) {
       }
       for (const s of S) {
         const q = wEnd(m, s.segs);
-        const phi = Math.min(1, Math.max(.1, (s.rpe - 2) / 8));
+        const basePhi = Math.min(1, Math.max(.1, (s.rpe - 2) / 8));
+        const phi = basePhi * (0.72 + 0.28 * s.recDensity);
         const x = (q.last - phi * dp) / (P.sW * dp);
         J += s.w * (s.continuous ? 0.8 : 1) * x * x;
         if (q.mx > 1.05 * dp) {
@@ -196,11 +204,13 @@ function fit(R, S) {
           J += 4 * y * y;
         }
       }
-      cells.push({ m, J });
-      if (J < Jm) Jm = J;
+      if (fin(J)) {
+        cells.push({ m, J });
+        if (J < Jm) Jm = J;
+      }
     }
   }
-  const o = cells.map(c => ({ m: c.m, q: Math.exp(-(c.J - Jm) / 2) })).filter(c => c.q > .01).sort((a, b) => b.q - a.q).slice(0, 300);
+  const o = cells.map(c => ({ m: c.m, q: Math.exp(-(c.J - Jm) / 2) })).filter(c => fin(c.q) && c.q > .01).sort((a, b) => b.q - a.q).slice(0, 300);
   const sq = o.reduce((a, c) => a + c.q, 0) || 1;
   return o.map(c => ({ m: c.m, q: c.q / sq }));
 }
@@ -236,8 +246,11 @@ function build(recs, asOf, corr) {
     } else if (r.type === 'session') {
       const totDist = r.repetitions.reduce((a, x) => a + x.distance, 0) || 1;
       const totGain = +r.gain || 0;
-      const hasInterRepRec = r.repetitions.slice(0, -1).some(x => (x.recovery || 0) > 0);
+      const interReps = r.repetitions.slice(0, -1);
+      const hasInterRepRec = interReps.some(x => (x.recovery || 0) > 0);
       const continuous = r.repetitions.length > 1 && !hasInterRepRec;
+      const avgRec = interReps.length ? interReps.reduce((a, x) => a + (+x.recovery || 0), 0) / interReps.length : 0;
+      const recDensity = continuous ? 1 : Math.max(0.25, Math.min(1, 1 - avgRec / 360));
       S.push({
         segs: r.repetitions.map(x => {
           const share = x.distance / totDist;
@@ -248,6 +261,7 @@ function build(recs, asOf, corr) {
         }),
         rpe: r.rpe,
         continuous,
+        recDensity,
         w: w * P.sess
       });
     }
@@ -298,8 +312,10 @@ function atB(B, d, cf, bt, condSpread = 0) {
   const csWeight = (ok ? 1 / (bt.cs ** 2 + 1e-4) : .62) * csDistBoost;
   const rgWeight = B.rg ? (ok ? 1 / (bt.rg ** 2 + 1e-4) : .42) * rgDistBoost * (ext ? .35 : 1) : 0;
 
-  const M = [{ mu: a, w: csWeight }];
-  if (B.rg) M.push({ mu: B.rg.a + B.rg.b * Math.log(d), w: rgWeight });
+  const csMu = a;
+  const rgMu = B.rg ? (B.rg.a + B.rg.b * Math.log(d)) : null;
+  const M = [{ mu: csMu, w: csWeight }];
+  if (B.rg && rgMu != null) M.push({ mu: rgMu, w: rgWeight });
   const sw = M.reduce((s, x) => s + x.w, 0);
   const mu = M.reduce((s, x) => s + x.w * x.mu, 0) / sw;
   const dis2 = M.reduce((s, x) => s + x.w * (x.mu - mu) ** 2, 0) / sw;
@@ -329,8 +345,8 @@ function atB(B, d, cf, bt, condSpread = 0) {
     lo: sec * Math.exp(-1.28 * sd),
     hi: sec * Math.exp(1.28 * sd),
     sd,
-    tCS: Math.exp(M[0].mu) * cf,
-    tRG: B.rg ? Math.exp(M[1].mu) * cf : null,
+    tCS: Math.exp(csMu) * cf,
+    tRG: rgMu != null ? Math.exp(rgMu) * cf : null,
     ext,
     csShare: csWeight / sw
   };
@@ -344,13 +360,12 @@ function backtest(records, corr = true) {
     const r = rs[idx];
     const rMs = dateMs(r.date);
     if (!fin(rMs)) continue;
-    const rPos = ordered.indexOf(r);
     const sameDayPriorCount = rs.slice(0, idx).filter(other => dateMs(other.date) === rMs).length;
-    const pr = ordered.filter((x, pIdx) => {
+    const pr = ordered.filter(x => {
       const xMs = dateMs(x.date);
       if (!fin(xMs)) return false;
       if (xMs < rMs) return true;
-      return xMs === rMs && pIdx < rPos;
+      return xMs === rMs && x.id !== r.id && cmpRecordChrono(x, r) < 0;
     });
     if (!pr.length) continue;
     const e = EF[r.effort] || EF.max;
@@ -376,14 +391,16 @@ function createModel(records, o = {}) {
   const bt = o.backtest || backtest(records, corr);
   const monCache = new Map();
   function monotoneAt(d, c) {
-    const cf = corr && c ? cond(c, d) : 1;
+    const dist = +d || 0;
+    if (!(dist > 0)) return null;
+    const cf = corr && c ? cond(c, dist) : 1;
     const condSpread = corr && c ? Math.abs(Math.log(cf)) : 0;
-    const raw = atB(B, d, cf, bt, condSpread);
+    const raw = atB(B, dist, cf, bt, condSpread);
     const key = `${corr ? 1 : 0}|${cf.toFixed(6)}|${condSpread.toFixed(6)}`;
     let map = monCache.get(key);
     if (!map) {
       map = new Map();
-      const grid = [...new Set([...TARGETS, d])].filter(x => x >= 400 && x <= 10000).sort((a, b) => a - b);
+      const grid = [...new Set([...TARGETS, dist])].filter(x => x > 0).sort((a, b) => a - b);
       let prevSec = 0, prevLo = 0, prevHi = 0;
       for (const gd of grid) {
         const gx = atB(B, gd, cf, bt, condSpread);
@@ -395,7 +412,7 @@ function createModel(records, o = {}) {
       }
       monCache.set(key, map);
     }
-    const adjX = map.get(d) || raw;
+    const adjX = map.get(dist) || raw;
     return {
       seconds: adjX.sec,
       low: adjX.lo,
@@ -409,7 +426,7 @@ function createModel(records, o = {}) {
       cs: { cs: B.cs, dPrime: B.dp },
       adjustment: { factor: cf, seconds: adjX.sec - adjX.sec / cf },
       modelBlend: { csShare: adjX.csShare, riegelShare: B.rg ? (1 - adjX.csShare) : 0 },
-      candidates: [{ name: 'Velocità critica / D′', seconds: adjX.tCS }].concat(adjX.tRG ? [{ name: 'Riegel personale', seconds: adjX.tRG }] : [])
+      candidates: [{ name: 'Velocità critica / D′', seconds: adjX.tCS }].concat(adjX.tRG != null ? [{ name: 'Riegel personale', seconds: adjX.tRG }] : [])
     };
   }
   return {
@@ -451,22 +468,23 @@ function trainingPlan(fitState, reps, zone = 'vo2') {
       v = lo;
     }
   } else {
-    let lo = m.cs * .95, hi = m.cs * 2.2;
+    const volFactor = totDist > 4500 ? 0.85 : (totDist < 2000 ? 1.08 : 1.0);
+    const recFactor = Math.min(1.25, Math.max(0.75, avgRec / 90));
+    const targetW = Math.min(0.92, phi * 0.85 * volFactor * recFactor) * m.dp;
+    let lo = m.cs * 1.01, hi = m.cs * 1.45;
     for (let i = 0; i < 50; i++) {
       const mid = (lo + hi) / 2;
-      wEnd(m, segs(mid)).last < phi * m.dp ? lo = mid : hi = mid;
+      wEnd(m, segs(mid)).last < targetW ? lo = mid : hi = mid;
     }
     v = (lo + hi) / 2;
-    if (totDist >= 4000 && avgRec >= 120 && zone !== 'massimo') {
-      v = m.cs + (v - m.cs) * 0.85;
-    }
   }
 
   const maxSingleRepV = Math.min(...safeReps.map(r => r.distance / Math.max(1, timeFor(m, r.distance)))) * 0.985;
-  v = Math.min(v, maxSingleRepV);
-  if (zone === 'vo2') v = Math.max(v, m.cs * 1.02);
-  if (zone === 'veloce') v = Math.max(v, m.cs * 1.06);
-  if (zone === 'massimo') v = Math.max(v, m.cs * 1.10);
+  const zoneFloor = zone === 'vo2' ? 1.02 : (zone === 'veloce' ? 1.06 : (zone === 'massimo' ? 1.10 : 0.85));
+  const zoneCap = zone === 'vo2' ? 1.12 : (zone === 'veloce' ? 1.18 : (zone === 'massimo' ? 1.25 : 1.02));
+  if (zone !== 'soglia') {
+    v = Math.max(m.cs * zoneFloor, Math.min(m.cs * zoneCap, v));
+  }
   v = Math.min(v, maxSingleRepV);
 
   const outReps = safeReps.map(r => ({ distance: r.distance, seconds: r.distance / v, pace: 1000 / v, recovery: r.recovery || 0 }));
