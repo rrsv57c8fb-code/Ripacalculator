@@ -27,6 +27,20 @@ const lab = d => d >= 1000 ? `${String(d / 1000).replace('.', ',')} km` : `${d} 
 const shoeL = v => (SHOES.find(s => s[0] === v) || [0, v])[1];
 const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${z2(d.getMonth() + 1)}-${z2(d.getDate())}`; };
 
+function zoneTip(zone, percentCS, dpMeters) {
+  const reserve = Math.round(dpMeters || 0);
+  if (zone === 'soglia') {
+    return `Consiglio: mantieni un passo regolare (~${percentCS.toFixed(0)}% del ritmo soglia). Devi chiudere sentendo fatica ma senza "andare in debito" già a metà serie.`;
+  }
+  if (zone === 'vo2') {
+    return `Consiglio: parti controllato sulla prima prova e punta a fare l'ultima allo stesso tempo della prima. Se perdi più del 3–4%, riduci il volume o allunga di 15–20 s il recupero.`;
+  }
+  if (zone === 'veloce') {
+    return `Consiglio: cerca scioltezza e spinta senza irrigidirti. Con una riserva extra stimata di ~${reserve} m, il recupero serve a non portare acido lattico eccessivo nella prova successiva.`;
+  }
+  return `Consiglio: ritmo molto esigente che consuma gran parte della tua riserva extra (~${reserve} m). Usalo solo se sei fresco e ferma la serie se la tecnica peggiora.`;
+}
+
 function load() {
   try { const k = localStorage.getItem(KEY); if (k) return M.migrate(JSON.parse(k)); } catch (e) {}
   let best = [];
@@ -129,17 +143,18 @@ $('#trDup').onclick = () => dup($('#trRows'), false);
 function renderTrainingCalc(notifyOnError = false) {
   const m = model(), out = $('#trOut');
   if (!m) {
-    if (notifyOnError) msg('Inserisci prima almeno una gara o una seduta.');
+    if (notifyOnError) msg('Inserisci prima almeno una gara, un test o una seduta.');
     out.innerHTML = '';
     return false;
   }
   const reps = rows($('#trRows'), false);
   if (!reps.length || reps.some(r => !(r.distance >= 50 && r.distance <= 5000))) {
-    if (notifyOnError) msg('Inserisci le distanze delle ripetute (50–5000 m).');
+    if (notifyOnError) msg('Inserisci le distanze delle ripetute (tra 50 e 5000 m).');
     return false;
   }
-  out.innerHTML = `<p class="s">Velocità critica stimata ${pc(1000 / m.fit.cs)} · D′ ≈ ${Math.round(m.fit.dPrime)} m${m.B.R.length ? '' : ' · stima da sole ripetute: poco affidabile'}</p>` +
-    M.trainingPlans(m.fit, reps).map(z => `<div class="card"><b>${z.label}</b> <span class="chip">${z.percentCS.toFixed(0)}% CS</span><div class="s">${pc(z.pace)} · totale ${(z.totalDistance / 1000).toFixed(2).replace('.', ',')} km in ${fmt(z.totalSeconds)}</div>${z.reps.map(r => `<div class="rec"><span>${r.distance} m</span><b>${fmt(r.seconds)}</b><span class="s">rec ${r.recovery} s</span></div>`).join('')}</div>`).join('');
+  const soloRepsAdvice = m.B.R.length ? '' : ' · consiglio: aggiungi almeno 1–2 test massimali su distanza nota per avere ritmi più affidabili.';
+  out.innerHTML = `<p class="s">Ritmo soglia stimato ${pc(1000 / m.fit.cs)} · Riserva extra (spinta sopra soglia) ≈ ${Math.round(m.fit.dPrime)} m${soloRepsAdvice}</p>` +
+    M.trainingPlans(m.fit, reps).map(z => `<div class="card"><b>${z.label}</b> <span class="chip">${z.percentCS.toFixed(0)}% del ritmo soglia</span><div class="s">${pc(z.pace)} · totale ${(z.totalDistance / 1000).toFixed(2).replace('.', ',')} km in ${fmt(z.totalSeconds)}</div><div class="s" style="margin-top:6px">${esc(zoneTip(z.zone, z.percentCS, m.fit.dPrime))}</div>${z.reps.map(r => `<div class="rec"><span>${r.distance} m</span><b>${fmt(r.seconds)}</b><span class="s">rec ${r.recovery} s</span></div>`).join('')}</div>`).join('');
   hasCalculatedTrain = true;
   return true;
 }
@@ -149,7 +164,7 @@ function renderRecommendedSessions() {
   const m = model();
   if (!m) {
     latestRecs = [];
-    box.innerHTML = '<p class="hint">Inserisci almeno una gara, un test o una seduta di ripetute per generare sedute mirate sul tuo profilo.</p>';
+    box.innerHTML = '<p class="hint">Inserisci almeno una gara, un test o una seduta per ricevere proposte su misura.</p>';
     return;
   }
   latestRecs = M.recommendedSessions(m);
@@ -158,10 +173,10 @@ function renderRecommendedSessions() {
     return `<div class="card">
       <b>${esc(item.title)}</b>
       <span class="chip">${esc(item.focus)}</span>
-      <span class="chip">${esc(p.label)} · ${p.percentCS.toFixed(0)}% CS</span>
+      <span class="chip">${esc(p.label)} · ${p.percentCS.toFixed(0)}% soglia</span>
       <div class="s" style="margin-top:6px">${esc(item.why)}</div>
-      <div class="s" style="margin-top:6px">Ritmo stimato: <b>${pc(p.pace)}</b> · totale ${(p.totalDistance / 1000).toFixed(2).replace('.', ',')} km in ${fmt(p.totalSeconds)}</div>
-      ${p.reps.map((r, i) => `<div class="rec"><span>#${i + 1} · ${r.distance} m</span><b>${fmt(r.seconds)}</b><span class="s">${r.recovery > 0 ? `rec ${r.recovery} s (${item.repsConfig[i] && item.repsConfig[i].recoveryType === 'jog' ? 'corsa' : 'fermo'})` : 'fine serie'}</span></div>`).join('')}
+      <div class="s" style="margin-top:6px">Ritmo indicativo: <b>${pc(p.pace)}</b> · totale ${(p.totalDistance / 1000).toFixed(2).replace('.', ',')} km in ${fmt(p.totalSeconds)}</div>
+      ${p.reps.map((r, i) => `<div class="rec"><span>#${i + 1} · ${r.distance} m</span><b>${fmt(r.seconds)}</b><span class="s">${r.recovery > 0 ? `rec ${r.recovery} s (${item.repsConfig[i] && item.repsConfig[i].recoveryType === 'jog' ? 'corsa lenta' : 'fermo'})` : 'ultima prova'}</span></div>`).join('')}
       <div class="row"><button type="button" class="sec" data-load-rec="${idx}">Carica serie nei calcoli</button></div>
     </div>`;
   }).join('');
@@ -287,7 +302,7 @@ $('#recordForm').onsubmit = e => {
       if (!(x.seconds > 0)) return msg(`Ripetuta ${i + 1}: inserisci il tempo (es. 1:15 o 58,4).`);
       if (!(x.seconds > 8)) return msg(`Ripetuta ${i + 1}: tempo troppo breve (minimo 8 s).`);
       if (!(x.recovery >= 0)) return msg(`Ripetuta ${i + 1}: recupero non valido.`);
-      if (!(x.distance / x.seconds <= M.maxPlausibleSpeed(x.distance))) return msg(`Ripetuta ${i + 1}: ritmo non plausibile rispetto alla distanza.`);
+      if (!(x.distance / r.seconds <= M.maxPlausibleSpeed(r.distance))) return msg(`Ripetuta ${i + 1}: ritmo non plausibile rispetto alla distanza.`);
     }
     if (!(r.rpe >= 1 && r.rpe <= 10)) return msg('La fatica percepita va da 1 a 10.');
   }
@@ -323,36 +338,40 @@ $('#recordForm').onsubmit = e => {
 function renderF() {
   const out = $('#fOut'), m = model();
   if (!m) {
-    out.innerHTML = '<p class="hint">Inserisci almeno una gara o una seduta di ripetute per ottenere una previsione.</p>';
+    out.innerHTML = '<p class="hint">Inserisci almeno una gara, un test o una seduta per ottenere una previsione.</p>';
     $('#planOut').innerHTML = $('#goalOut').innerHTML = '';
     return;
   }
   const d = +$('#target').value, c = cv($('#fcCond')), p = m.at(d, c), bt = p.backtest, adj = p.adjustment.seconds, ch = [];
   ch.push(`<span class="chip">${p.races} gare/test + ${p.sessions} sedute</span>`);
   if (p.modelBlend) {
-    ch.push(`<span class="chip">Mix CS+D′ ${Math.round(p.modelBlend.csShare * 100)}% · Riegel ${Math.round(p.modelBlend.riegelShare * 100)}%</span>`);
+    ch.push(`<span class="chip">Peso ritmo soglia/riserva ${Math.round(p.modelBlend.csShare * 100)}% · Riegel ${Math.round(p.modelBlend.riegelShare * 100)}%</span>`);
   }
-  if (p.onlyReps) ch.push('<span class="chip warn">Solo ripetute: stima poco affidabile</span>');
-  if (p.extrapolated && !p.onlyReps) ch.push('<span class="chip warn">Distanza lontana da quelle provate</span>');
-  if (p.monotonicWarning) ch.push(`<span class="chip warn" title="${esc(p.monotonicWarning)}">Tempo corretto per coerenza tra distanze</span>`);
+  if (p.onlyReps) ch.push('<span class="chip warn">Solo ripetute: aggiungi una gara o un test a tutta per migliorare la stima</span>');
+  if (p.extrapolated && !p.onlyReps) ch.push('<span class="chip warn">Distanza lontana da quelle provate: prendi il tempo con più margine</span>');
+  if (p.monotonicWarning) ch.push(`<span class="chip warn" title="${esc(p.monotonicWarning)}">Tempo allineato alla crescita con la distanza</span>`);
   if (!M.isKnownSurface(c.surface) && m.corrections) ch.push(`<span class="chip warn">Superficie "${esc(c.surface)}" non in tabella (1,00×)</span>`);
-  if (m.corrections && Math.abs(adj) >= .5) ch.push(`<span class="chip">Correzioni condizioni ${adj > 0 ? '+' : '−'}${Math.abs(adj).toFixed(0)} s</span>`);
-  ch.push(bt.n >= 3 ? `<span class="chip">Errore medio sulle tue ${bt.n} gare passate: ${bt.maePercent.toFixed(1)}%</span>` : `<span class="chip">Per misurare l'affidabilità servono almeno 3 gare (ora ${bt.n})</span>`);
+  if (m.corrections && Math.abs(adj) >= .5) ch.push(`<span class="chip">Effetto condizioni ${adj > 0 ? '+' : '−'}${Math.abs(adj).toFixed(0)} s</span>`);
+  ch.push(bt.n >= 3 ? `<span class="chip">Scarto medio sulle tue ${bt.n} gare passate: ${bt.maePercent.toFixed(1)}%</span>` : `<span class="chip">Servono almeno 3 gare per verificare lo storico (ora ${bt.n})</span>`);
 
   const rows2 = M.TARGETS.map(t => {
     const x = m.at(t, c);
     return `<tr><td>${lab(t)}</td><td><b>${fmt(x.seconds)}</b></td><td>${pc(x.seconds / t * 1000)}</td><td class="s">${fmt(x.low)} – ${fmt(x.high)}</td></tr>`;
   }).join('');
 
-  out.innerHTML = `<div class="res"><div class="s">${lab(d)} · ${esc(shoeL(c.shoe))}</div><div class="big">${fmt(p.seconds)}</div><div>${pc(p.seconds / d * 1000)}</div><div class="band"><i></i></div><div class="ends"><span>${fmt(p.low)}</span><span>fascia 80%</span><span>${fmt(p.high)}</span></div></div><div>${ch.join('')}</div>
-  <p class="s">Velocità critica stimata ${pc(1000 / p.cs.cs)} · D′ ≈ ${Math.round(p.cs.dPrime)} m</p>
+  const pacingAdvice = d <= 1500
+    ? 'Consiglio gara: parti deciso ma senza "bruciare" tutto nei primi metri, così tieni l\'ultimo tratto.'
+    : 'Consiglio gara: imposta i primi chilometri un paio di secondi più calmi del ritmo medio e accelera solo se hai margine.';
+
+  out.innerHTML = `<div class="res"><div class="s">${lab(d)} · ${esc(shoeL(c.shoe))}</div><div class="big">${fmt(p.seconds)}</div><div>${pc(p.seconds / d * 1000)}</div><div class="band"><i></i></div><div class="ends"><span>${fmt(p.low)}</span><span>fascia probabile (80%)</span><span>${fmt(p.high)}</span></div></div><div>${ch.join('')}</div>
+  <p class="s">Ritmo soglia stimato ${pc(1000 / p.cs.cs)} · Riserva extra (spinta sopra soglia) ≈ ${Math.round(p.cs.dPrime)} m · ${pacingAdvice}</p>
   <table><tr><th>Distanza</th><th>Tempo</th><th>Ritmo</th><th>Fascia</th></tr>${rows2}</table>`;
 
   const plan = M.racePlan(p.seconds, d, $('#style').value);
   $('#planOut').innerHTML = `<table><tr><th>Arrivo</th><th>Parziale</th><th>Tempo</th><th>Ritmo</th></tr>${plan.map(x => `<tr><td>${d <= 3000 ? x.to + ' m' : (x.to / 1000).toLocaleString('it', { maximumFractionDigits: 2 }) + ' km'}</td><td>${fmt(x.split)}</td><td><b>${fmt(x.elapsed)}</b></td><td>${pc(x.pace)}</td></tr>`).join('')}</table>`;
 
   const t = tm($('#goalT').value), g = t > 0 ? M.goal(m, d, t, c) : null;
-  $('#goalOut').innerHTML = g ? `<div class="card"><b>Obiettivo ${fmt(t)}</b><div class="s">${g.gap > 0 ? `Oggi ti mancano ${fmt(g.gap)} (${g.gapPct.toFixed(1)}%)` : `Sei già avanti di ${fmt(-g.gap)} (${(-g.gapPct).toFixed(1)}%)`} · ritmo necessario ${pc(g.pace)} · probabilità indicativa ${Math.round(g.chance * 100)}%</div></div>` : '';
+  $('#goalOut').innerHTML = g ? `<div class="card"><b>Obiettivo ${fmt(t)}</b><div class="s">${g.gap > 0 ? `Oggi ti mancano ${fmt(g.gap)} (${g.gapPct.toFixed(1)}%) — punta a consolidare il ritmo soglia e la tenuta.` : `Sei già avanti di ${fmt(-g.gap)} (${(-g.gapPct).toFixed(1)}%) — mantieni costanza senza forzare all'inizio.`} · ritmo necessario ${pc(g.pace)} · probabilità indicativa ${Math.round(g.chance * 100)}%</div></div>` : '';
 }
 $('#forecast').addEventListener('input', e => {
   if (e.target.id === 'corr') {
@@ -400,14 +419,14 @@ function renderH() {
   });
 
   const pb = M.personalBests(recs, $('#corr').checked);
-  $('#pbList').innerHTML = pb.length ? pb.map(x => `<div class="rec"><span>${lab(x.distance)}</span><b>${fmt(x.seconds)}</b><span class="s">${esc(x.date)}</span></div>`).join('') : '<p class="hint">Nessuna gara registrata.</p>';
+  $('#pbList').innerHTML = pb.length ? pb.map(x => `<div class="rec"><span>${lab(x.distance)}</span><b>${fmt(x.seconds)}</b><span class="s">${esc(x.date)}</span></div>`).join('') : '<p class="hint">Nessuna gara registrata: i record si aggiornano con gare o test massimali.</p>';
 
   const pr = M.sessionProgress(recs, $('#corr').checked);
   $('#progList').innerHTML = pr.length ? pr.map(x => {
     const f = x.series[0], l = x.series[x.series.length - 1];
     const trend = x.changePct < -0.05 ? 'più veloce' : (x.changePct > 0.05 ? 'più lento' : 'invariato');
     return `<div class="rec"><div><b>${esc(x.label)}</b><div class="s">${x.series.length} sedute · ${pc(f.pace)} → ${pc(l.pace)} (RPE ${f.rpe} → ${l.rpe})</div></div><div style="text-align:right"><b>${x.changePct > 0 ? '+' : '−'}${Math.abs(x.changePct).toFixed(1)}%</b><div class="s">${trend}</div></div></div>`;
-  }).join('') : '<p class="hint">Compaiono quando ripeti la stessa serie almeno due volte.</p>';
+  }).join('') : '<p class="hint">Ripeti la stessa serie almeno due volte per vedere come cambia il tuo ritmo.</p>';
 }
 
 /* ---------- backup ---------- */
