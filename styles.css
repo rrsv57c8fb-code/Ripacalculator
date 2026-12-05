@@ -1,13 +1,14 @@
 :root {
   color-scheme: dark light;
-  --bg: #0b0d10;
-  --card: #12151b;
-  --card2: #181c24;
-  --ink: #f5f7fa;
-  --soft: #969fb0;
+  --bg: #0a0c10;
+  --card: #12161f;
+  --card2: #191f2c;
+  --ink: #f4f6fa;
+  --soft: #9aa4b8;
   --acc: #ff6b2b;
-  --acc2: #ff854f;
-  --line: rgba(255, 255, 255, 0.09);
+  --acc2: #ff8752;
+  --line: rgba(255, 255, 255, 0.085);
+  --line-strong: rgba(255, 255, 255, 0.16);
   --warn: #ffcc00;
   --red: #ff453a;
   --on: #0b0d10;
@@ -15,14 +16,15 @@
 
 @media (prefers-color-scheme: light) {
   :root {
-    --bg: #f5f5f7;
+    --bg: #f4f5f8;
     --card: #ffffff;
-    --card2: #f0f1f4;
-    --ink: #1d1d1f;
-    --soft: #6e6e73;
+    --card2: #eef0f5;
+    --ink: #181a20;
+    --soft: #646a78;
     --acc: #e64805;
-    --acc2: #ff5a14;
-    --line: rgba(0, 0, 0, 0.08);
+    --acc2: #ff5b14;
+    --line: rgba(15, 23, 42, 0.08);
+    --line-strong: rgba(15, 23, 42, 0.16);
     --warn: #b25000;
     --red: #d70015;
     --on: #ffffff;
@@ -37,10 +39,11 @@ body {
   margin: 0;
   min-height: 100dvh;
   background:
-    radial-gradient(960px 380px at 50% -130px, color-mix(in srgb, var(--acc) 14%, transparent), transparent),
+    radial-gradient(1000px 420px at 50% -110px, color-mix(in srgb, var(--acc) 17%, transparent), transparent 72%),
+    radial-gradient(640px 300px at 85% 8%, color-mix(in srgb, var(--acc2) 6%, transparent), transparent 70%),
     var(--bg);
   color: var(--ink);
-  font: 16px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  font: 16px/1.48 -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -48,30 +51,30 @@ body {
 main {
   max-width: 720px;
   margin: auto;
-  padding: calc(28px + env(safe-area-inset-top)) 16px calc(126px + env(safe-area-inset-bottom));
+  padding: calc(28px + env(safe-area-inset-top)) 16px calc(128px + env(safe-area-inset-bottom));
 }
 
 header {
   text-align: center;
-  margin-bottom: 20px;
-  padding: 2px 4px;
+  margin-bottom: 22px;
+  padding: 4px 8px;
 }
 
 header p {
   margin: 0;
-  color: var(--acc);
+  color: var(--acc2);
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  font-weight: 800;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
 }
 
 h1 {
-  font-size: 36px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.06;
-  margin: 6px 0 5px;
+  font-size: 38px;
+  font-weight: 850;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  margin: 6px 0 6px;
 }
 
 header span {
@@ -83,30 +86,30 @@ header span {
 
 article {
   position: relative;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--card2) 55%, var(--card)), var(--card));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--card2) 48%, var(--card)), var(--card));
   border: 1px solid var(--line);
-  border-radius: 22px;
+  border-radius: 24px;
   padding: 20px;
   margin: 14px 0;
   box-shadow:
-    0 1px 0 color-mix(in srgb, var(--ink) 5%, transparent) inset,
-    0 18px 40px -22px rgba(0, 0, 0, 0.45);
+    0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent) inset,
+    0 18px 42px -24px rgba(0, 0, 0, 0.48);
 }
 
 h2 {
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 750;
   letter-spacing: -0.02em;
   margin: 0 0 6px;
 }
 
 h3 {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 750;
   margin: 22px 0 8px;
   color: var(--soft);
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.11em;
 }
 
 form, #raceF, #sessF {
@@ -133,10 +136,10 @@ label {
 
 input, select, button {
   font: inherit;
-  border-radius: 12px;
+  border-radius: 13px;
   border: 1px solid var(--line);
   padding: 11px 13px;
-  background: color-mix(in srgb, var(--card2) 70%, var(--bg));
+  background: color-mix(in srgb, var(--card2) 65%, var(--bg));
   color: var(--ink);
   min-width: 0;
   width: 100%;
@@ -144,28 +147,28 @@ input, select, button {
 }
 
 input:hover, select:hover {
-  border-color: color-mix(in srgb, var(--ink) 18%, var(--line));
+  border-color: var(--line-strong);
 }
 
 input:focus, select:focus, button:focus-visible, .file:focus-visible {
   outline: none;
   border-color: var(--acc2);
-  box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--acc) 24%, transparent);
+  box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--acc) 22%, transparent);
 }
 
 button {
-  background: var(--acc);
+  background: linear-gradient(180deg, var(--acc2), var(--acc));
   color: var(--on);
-  border: 1px solid transparent;
+  border: 1px solid color-mix(in srgb, var(--acc2) 40%, transparent);
   font-weight: 700;
   letter-spacing: -0.01em;
   cursor: pointer;
   width: auto;
-  box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--acc) 55%, transparent);
+  box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--acc) 60%, transparent);
 }
 
 button:hover {
-  background: var(--acc2);
+  filter: brightness(1.05);
 }
 
 button:active {
@@ -173,7 +176,7 @@ button:active {
 }
 
 button.sec {
-  background: color-mix(in srgb, var(--card2) 85%, transparent);
+  background: color-mix(in srgb, var(--card2) 82%, transparent);
   color: var(--ink);
   border-color: var(--line);
   box-shadow: none;
@@ -181,18 +184,21 @@ button.sec {
 
 button.sec:hover {
   background: var(--card2);
-  border-color: color-mix(in srgb, var(--ink) 20%, var(--line));
+  border-color: var(--line-strong);
+  filter: none;
 }
 
 button.danger {
   background: transparent;
   color: var(--red);
-  border-color: color-mix(in srgb, var(--red) 45%, transparent);
+  border-color: color-mix(in srgb, var(--red) 42%, transparent);
   box-shadow: none;
 }
 
 button.danger:hover {
   background: color-mix(in srgb, var(--red) 12%, transparent);
+  border-color: color-mix(in srgb, var(--red) 65%, transparent);
+  filter: none;
 }
 
 .grid {
@@ -205,17 +211,18 @@ button.danger:hover {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
   gap: 3px;
-  background: color-mix(in srgb, var(--bg) 78%, var(--card2));
+  background: color-mix(in srgb, var(--bg) 82%, var(--card2));
   border: 1px solid var(--line);
   padding: 3px;
-  border-radius: 13px;
+  border-radius: 14px;
   margin: 14px 0;
 }
 
 .seg button {
   background: transparent;
   color: var(--soft);
-  border-radius: 10px;
+  border: 1px solid transparent;
+  border-radius: 11px;
   padding: 8px 10px;
   font-size: 13px;
   font-weight: 600;
@@ -225,18 +232,18 @@ button.danger:hover {
 .seg button:hover {
   color: var(--ink);
   background: color-mix(in srgb, var(--ink) 5%, transparent);
+  filter: none;
 }
 
 .seg .on {
   background: var(--card2);
   color: var(--ink);
-  border: 1px solid var(--line);
+  border-color: var(--line);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
 }
 
 .seg .on:hover {
   background: var(--card2);
-  color: var(--ink);
 }
 
 .rep {
@@ -261,6 +268,7 @@ button.danger:hover {
 .rep .x:hover {
   border-color: color-mix(in srgb, var(--red) 55%, transparent);
   background: color-mix(in srgb, var(--red) 10%, transparent);
+  filter: none;
 }
 
 .row {
@@ -276,45 +284,48 @@ button.danger:hover {
 
 .res {
   text-align: center;
-  padding: 24px 16px;
+  padding: 26px 18px;
   margin-top: 16px;
-  border-radius: 18px;
-  border: 1px solid color-mix(in srgb, var(--acc) 32%, var(--line));
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--acc) 30%, var(--line));
   background:
-    radial-gradient(460px 150px at 50% -10%, color-mix(in srgb, var(--acc) 16%, transparent), transparent),
-    color-mix(in srgb, var(--card2) 65%, var(--bg));
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 5%, transparent) inset;
+    radial-gradient(500px 170px at 50% -15%, color-mix(in srgb, var(--acc) 20%, transparent), transparent 72%),
+    color-mix(in srgb, var(--card2) 60%, var(--bg));
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent) inset,
+    0 14px 30px -18px rgba(0, 0, 0, 0.45);
 }
 
 .big {
-  font-size: 54px;
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-size: 56px;
+  font-weight: 850;
+  letter-spacing: -0.04em;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  line-height: 1.06;
+  line-height: 1.05;
+  margin: 4px 0;
 }
 
 .band {
   position: relative;
-  height: 5px;
+  height: 6px;
   border-radius: 99px;
   margin: 18px 10px 10px;
-  background: linear-gradient(90deg, var(--line), color-mix(in srgb, var(--acc) 75%, var(--line)), var(--line));
+  background: linear-gradient(90deg, var(--line), color-mix(in srgb, var(--acc) 80%, var(--line)), var(--line));
 }
 
 .band i {
   position: absolute;
   left: 50%;
   top: -5px;
-  width: 15px;
-  height: 15px;
-  margin-left: -7.5px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
   border-radius: 50%;
-  background: var(--acc);
+  background: var(--acc2);
   border: 2.5px solid var(--card);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.38);
 }
 
 .ends {
@@ -332,7 +343,7 @@ button.danger:hover {
   padding: 4px 10px;
   border-radius: 99px;
   border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--card2) 75%, transparent);
+  background: color-mix(in srgb, var(--card2) 78%, transparent);
   color: var(--soft);
   font-size: 11.5px;
   font-weight: 600;
@@ -343,7 +354,7 @@ button.danger:hover {
 .chip.warn {
   color: var(--warn);
   border-color: color-mix(in srgb, var(--warn) 45%, transparent);
-  background: color-mix(in srgb, var(--warn) 10%, transparent);
+  background: color-mix(in srgb, var(--warn) 11%, transparent);
 }
 
 table {
@@ -356,7 +367,7 @@ table {
 
 th, td {
   text-align: left;
-  padding: 10px 6px;
+  padding: 10px 7px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -365,7 +376,11 @@ th {
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
+}
+
+tbody tr:hover td {
+  background: color-mix(in srgb, var(--ink) 2.5%, transparent);
 }
 
 tbody tr:last-child td {
@@ -403,10 +418,11 @@ tbody tr:last-child td {
 
 .card {
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 17px;
   padding: 14px 16px;
   margin-top: 12px;
-  background: color-mix(in srgb, var(--card2) 55%, var(--bg));
+  background: color-mix(in srgb, var(--card2) 52%, var(--bg));
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent) inset;
 }
 
 .sw {
@@ -442,13 +458,13 @@ summary {
   color: var(--warn);
   font-size: 13px;
   font-weight: 600;
-  background: color-mix(in srgb, var(--card) 88%, transparent);
+  background: color-mix(in srgb, var(--card) 90%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--warn) 38%, var(--line));
   border-radius: 14px;
   padding: 10px 14px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
 }
 
 #message:empty {
@@ -464,9 +480,9 @@ summary {
   justify-content: center;
   gap: 4px;
   padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-  background: color-mix(in srgb, var(--bg) 76%, transparent);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
   border-top: 1px solid var(--line);
   z-index: 10;
 }
@@ -476,6 +492,7 @@ summary {
   max-width: 170px;
   background: transparent;
   color: var(--soft);
+  border: 1px solid transparent;
   padding: 10px 6px;
   font-size: 11.5px;
   font-weight: 600;
@@ -486,10 +503,12 @@ summary {
 .bar button:hover {
   color: var(--ink);
   background: color-mix(in srgb, var(--ink) 5%, transparent);
+  filter: none;
 }
 
 .bar .on {
   background: color-mix(in srgb, var(--acc) 16%, transparent);
+  border-color: color-mix(in srgb, var(--acc) 26%, transparent);
   color: var(--acc2);
   font-weight: 700;
 }
@@ -498,8 +517,8 @@ summary {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px dashed color-mix(in srgb, var(--ink) 22%, var(--line));
-  border-radius: 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 13px;
   padding: 11px 12px;
   font-weight: 700;
   color: var(--ink);
@@ -525,7 +544,7 @@ summary {
   }
 
   h1 {
-    font-size: 31px;
+    font-size: 32px;
   }
 
   .rep {
@@ -538,6 +557,9 @@ summary {
   }
 
   .big {
-    font-size: 44px;
+    font-size: 46px;
   }
 }
+```[cite: 2]
+
+Se la usi con `sw.js`, ricordati anche di aggiornare la versione della cache (es. `pace-lab-v17` e `?v=17` in `index.html`) così il telefono carica subito il nuovo CSS[cite: 1, 5].
