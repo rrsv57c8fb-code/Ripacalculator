@@ -1,49 +1,45 @@
 :root {
   color-scheme: dark light;
-  --bg: #0a0c10;
-  --card: #12161f;
-  --card2: #191f2c;
-  --ink: #f4f6fa;
-  --soft: #9aa4b8;
+  --bg: #000000;
+  --card: #1c1c1e;
+  --card2: #2c2c2e;
+  --ink: #ffffff;
+  --soft: #8e8e93;
   --acc: #ff6b2b;
-  --acc2: #ff8752;
-  --line: rgba(255, 255, 255, 0.085);
-  --line-strong: rgba(255, 255, 255, 0.16);
-  --warn: #ffcc00;
+  --acc2: #ff854f;
+  --line: rgba(255, 255, 255, 0.12);
+  --warn: #ffd60a;
   --red: #ff453a;
-  --on: #0b0d10;
+  --on: #000000;
 }
 
 @media (prefers-color-scheme: light) {
   :root {
-    --bg: #f4f5f8;
+    --bg: #f2f2f7;
     --card: #ffffff;
-    --card2: #eef0f5;
-    --ink: #181a20;
-    --soft: #646a78;
+    --card2: #e5e5ea;
+    --ink: #000000;
+    --soft: #6e6e73;
     --acc: #e64805;
-    --acc2: #ff5b14;
-    --line: rgba(15, 23, 42, 0.08);
-    --line-strong: rgba(15, 23, 42, 0.16);
+    --acc2: #ff5a14;
+    --line: rgba(60, 60, 67, 0.14);
     --warn: #b25000;
-    --red: #d70015;
+    --red: #ff3b30;
     --on: #ffffff;
   }
 }
 
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
-  background:
-    radial-gradient(1000px 420px at 50% -110px, color-mix(in srgb, var(--acc) 17%, transparent), transparent 72%),
-    radial-gradient(640px 300px at 85% 8%, color-mix(in srgb, var(--acc2) 6%, transparent), transparent 70%),
-    var(--bg);
+  background: var(--bg);
   color: var(--ink);
-  font: 16px/1.48 -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -51,65 +47,62 @@ body {
 main {
   max-width: 720px;
   margin: auto;
-  padding: calc(28px + env(safe-area-inset-top)) 16px calc(128px + env(safe-area-inset-bottom));
+  padding: calc(24px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom));
 }
 
 header {
   text-align: center;
-  margin-bottom: 22px;
-  padding: 4px 8px;
+  margin-bottom: 18px;
+  padding: 2px 4px;
 }
 
 header p {
   margin: 0;
-  color: var(--acc2);
+  color: var(--acc);
   font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.2em;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 h1 {
-  font-size: 38px;
-  font-weight: 850;
-  letter-spacing: -0.035em;
-  line-height: 1.04;
-  margin: 6px 0 6px;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  margin: 4px 0 5px;
 }
 
 header span {
   display: block;
   color: var(--soft);
   font-size: 13.5px;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 article {
   position: relative;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--card2) 48%, var(--card)), var(--card));
+  background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 24px;
-  padding: 20px;
-  margin: 14px 0;
-  box-shadow:
-    0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent) inset,
-    0 18px 42px -24px rgba(0, 0, 0, 0.48);
+  border-radius: 16px;
+  padding: 16px;
+  margin: 12px 0;
 }
 
 h2 {
   font-size: 18px;
-  font-weight: 750;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: -0.018em;
   margin: 0 0 6px;
 }
 
 h3 {
-  font-size: 11px;
-  font-weight: 750;
-  margin: 22px 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 20px 0 8px;
   color: var(--soft);
   text-transform: uppercase;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.04em;
 }
 
 form, #raceF, #sessF {
@@ -129,76 +122,68 @@ label {
   display: grid;
   gap: 6px;
   color: var(--soft);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: -0.005em;
+  font-size: 12.5px;
+  font-weight: 500;
 }
 
 input, select, button {
   font: inherit;
-  border-radius: 13px;
+  border-radius: 12px;
   border: 1px solid var(--line);
   padding: 11px 13px;
-  background: color-mix(in srgb, var(--card2) 65%, var(--bg));
+  background: var(--card2);
   color: var(--ink);
   min-width: 0;
   width: 100%;
-  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.1s ease, opacity 0.16s ease;
 }
 
-input:hover, select:hover {
-  border-color: var(--line-strong);
+select {
+  appearance: none;
+  -webkit-appearance: none;
 }
 
 input:focus, select:focus, button:focus-visible, .file:focus-visible {
   outline: none;
-  border-color: var(--acc2);
-  box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--acc) 22%, transparent);
+  border-color: var(--acc);
 }
 
 button {
-  background: linear-gradient(180deg, var(--acc2), var(--acc));
+  background: var(--acc);
   color: var(--on);
-  border: 1px solid color-mix(in srgb, var(--acc2) 40%, transparent);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  border-color: transparent;
+  font-weight: 600;
   cursor: pointer;
   width: auto;
-  box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--acc) 60%, transparent);
 }
 
 button:hover {
-  filter: brightness(1.05);
+  background: var(--acc2);
 }
 
 button:active {
   transform: scale(0.98);
+  opacity: 0.9;
 }
 
 button.sec {
-  background: color-mix(in srgb, var(--card2) 82%, transparent);
+  background: var(--card2);
   color: var(--ink);
-  border-color: var(--line);
-  box-shadow: none;
+  border-color: transparent;
 }
 
 button.sec:hover {
-  background: var(--card2);
-  border-color: var(--line-strong);
-  filter: none;
+  background: color-mix(in srgb, var(--card2) 75%, var(--ink));
 }
 
 button.danger {
   background: transparent;
   color: var(--red);
-  border-color: color-mix(in srgb, var(--red) 42%, transparent);
-  box-shadow: none;
+  border-color: var(--line);
 }
 
 button.danger:hover {
   background: color-mix(in srgb, var(--red) 12%, transparent);
-  border-color: color-mix(in srgb, var(--red) 65%, transparent);
-  filter: none;
 }
 
 .grid {
@@ -210,40 +195,37 @@ button.danger:hover {
 .seg {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
-  gap: 3px;
-  background: color-mix(in srgb, var(--bg) 82%, var(--card2));
-  border: 1px solid var(--line);
-  padding: 3px;
-  border-radius: 14px;
+  gap: 2px;
+  background: var(--card2);
+  padding: 2px;
+  border-radius: 10px;
   margin: 14px 0;
 }
 
 .seg button {
   background: transparent;
-  color: var(--soft);
-  border: 1px solid transparent;
-  border-radius: 11px;
-  padding: 8px 10px;
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 7px 10px;
   font-size: 13px;
-  font-weight: 600;
-  box-shadow: none;
+  font-weight: 500;
 }
 
 .seg button:hover {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--ink) 5%, transparent);
-  filter: none;
+  background: transparent;
+  opacity: 0.8;
 }
 
 .seg .on {
-  background: var(--card2);
+  background: var(--card);
   color: var(--ink);
-  border-color: var(--line);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
 }
 
 .seg .on:hover {
-  background: var(--card2);
+  background: var(--card);
+  opacity: 1;
 }
 
 .rep {
@@ -262,13 +244,10 @@ button.danger:hover {
   background: transparent;
   color: var(--red);
   border: 1px solid var(--line);
-  box-shadow: none;
 }
 
 .rep .x:hover {
-  border-color: color-mix(in srgb, var(--red) 55%, transparent);
   background: color-mix(in srgb, var(--red) 10%, transparent);
-  filter: none;
 }
 
 .row {
@@ -284,48 +263,41 @@ button.danger:hover {
 
 .res {
   text-align: center;
-  padding: 26px 18px;
-  margin-top: 16px;
-  border-radius: 20px;
-  border: 1px solid color-mix(in srgb, var(--acc) 30%, var(--line));
-  background:
-    radial-gradient(500px 170px at 50% -15%, color-mix(in srgb, var(--acc) 20%, transparent), transparent 72%),
-    color-mix(in srgb, var(--card2) 60%, var(--bg));
-  box-shadow:
-    0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent) inset,
-    0 14px 30px -18px rgba(0, 0, 0, 0.45);
+  padding: 22px 16px;
+  margin-top: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--card2);
 }
 
 .big {
-  font-size: 56px;
-  font-weight: 850;
-  letter-spacing: -0.04em;
+  font-size: 52px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-family: ui-rounded, -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
   line-height: 1.05;
-  margin: 4px 0;
 }
 
 .band {
   position: relative;
-  height: 6px;
+  height: 4px;
   border-radius: 99px;
   margin: 18px 10px 10px;
-  background: linear-gradient(90deg, var(--line), color-mix(in srgb, var(--acc) 80%, var(--line)), var(--line));
+  background: var(--line);
 }
 
 .band i {
   position: absolute;
   left: 50%;
-  top: -5px;
+  top: -6px;
   width: 16px;
   height: 16px;
   margin-left: -8px;
   border-radius: 50%;
-  background: var(--acc2);
-  border: 2.5px solid var(--card);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.38);
+  background: var(--acc);
+  border: 2px solid var(--card);
 }
 
 .ends {
@@ -333,28 +305,24 @@ button.danger:hover {
   justify-content: space-between;
   color: var(--soft);
   font-size: 12px;
-  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 .chip {
   display: inline-block;
   padding: 4px 10px;
   border-radius: 99px;
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--card2) 78%, transparent);
+  background: var(--card2);
   color: var(--soft);
-  font-size: 11.5px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   margin: 8px 4px 0 0;
 }
 
 .chip.warn {
   color: var(--warn);
-  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
-  background: color-mix(in srgb, var(--warn) 11%, transparent);
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
 }
 
 table {
@@ -367,20 +335,16 @@ table {
 
 th, td {
   text-align: left;
-  padding: 10px 7px;
+  padding: 10px 6px;
   border-bottom: 1px solid var(--line);
 }
 
 th {
   color: var(--soft);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
-}
-
-tbody tr:hover td {
-  background: color-mix(in srgb, var(--ink) 2.5%, transparent);
+  letter-spacing: 0.04em;
 }
 
 tbody tr:last-child td {
@@ -397,7 +361,7 @@ tbody tr:last-child td {
   justify-content: space-between;
   gap: 12px;
   align-items: center;
-  padding: 13px 0;
+  padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -406,23 +370,21 @@ tbody tr:last-child td {
 }
 
 .rec button {
-  padding: 7px 13px;
+  padding: 6px 12px;
   font-size: 12px;
   border-radius: 99px;
 }
 
 .rec b {
   font-variant-numeric: tabular-nums;
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 .card {
   border: 1px solid var(--line);
-  border-radius: 17px;
-  padding: 14px 16px;
-  margin-top: 12px;
-  background: color-mix(in srgb, var(--card2) 52%, var(--bg));
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent) inset;
+  border-radius: 14px;
+  padding: 14px;
+  margin-top: 10px;
+  background: var(--card2);
 }
 
 .sw {
@@ -448,7 +410,7 @@ details {
 summary {
   cursor: pointer;
   color: var(--acc2);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 #message {
@@ -458,13 +420,12 @@ summary {
   color: var(--warn);
   font-size: 13px;
   font-weight: 600;
-  background: color-mix(in srgb, var(--card) 90%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid color-mix(in srgb, var(--warn) 38%, var(--line));
+  background: color-mix(in srgb, var(--card) 86%, transparent);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--line);
   border-radius: 14px;
   padding: 10px 14px;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
 }
 
 #message:empty {
@@ -478,11 +439,11 @@ summary {
   bottom: 0;
   display: flex;
   justify-content: center;
-  gap: 4px;
-  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-  background: color-mix(in srgb, var(--bg) 80%, transparent);
-  backdrop-filter: blur(22px) saturate(165%);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  gap: 2px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
   border-top: 1px solid var(--line);
   z-index: 10;
 }
@@ -492,46 +453,40 @@ summary {
   max-width: 170px;
   background: transparent;
   color: var(--soft);
-  border: 1px solid transparent;
-  padding: 10px 6px;
-  font-size: 11.5px;
-  font-weight: 600;
-  border-radius: 12px;
-  box-shadow: none;
+  padding: 8px 4px;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 10px;
 }
 
 .bar button:hover {
   color: var(--ink);
-  background: color-mix(in srgb, var(--ink) 5%, transparent);
-  filter: none;
+  background: transparent;
 }
 
 .bar .on {
-  background: color-mix(in srgb, var(--acc) 16%, transparent);
-  border-color: color-mix(in srgb, var(--acc) 26%, transparent);
-  color: var(--acc2);
-  font-weight: 700;
+  background: transparent;
+  color: var(--acc);
+  font-weight: 600;
 }
 
 .file {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px dashed var(--line-strong);
-  border-radius: 13px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
   padding: 11px 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink);
   cursor: pointer;
   font-size: 13.5px;
   min-width: 0;
   width: 100%;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
 }
 
 .file:hover {
   border-color: var(--acc);
-  background: color-mix(in srgb, var(--acc) 8%, transparent);
 }
 
 [hidden] {
@@ -540,11 +495,11 @@ summary {
 
 @media (max-width: 520px) {
   main {
-    padding-bottom: calc(134px + env(safe-area-inset-bottom));
+    padding-bottom: calc(126px + env(safe-area-inset-bottom));
   }
 
   h1 {
-    font-size: 32px;
+    font-size: 30px;
   }
 
   .rep {
@@ -557,9 +512,9 @@ summary {
   }
 
   .big {
-    font-size: 46px;
+    font-size: 44px;
   }
 }
 ```[cite: 2]
 
-Se la usi con `sw.js`, ricordati anche di aggiornare la versione della cache (es. `pace-lab-v17` e `?v=17` in `index.html`) così il telefono carica subito il nuovo CSS[cite: 1, 5].
+Ricordati solo di aggiornare la cache in `sw.js` e il `?v=...` in `index.html` quando lo salvi[cite: 1, 5].
