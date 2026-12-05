@@ -106,7 +106,7 @@ function wEnd(m, segs) {
     W += Math.max(0, s.d / s.t - m.cs) * s.t;
     last = W;
     mx = Math.max(mx, W);
-    if ((s.rec || 0) > 0) {
+    if (i < segs.length - 1 && (s.rec || 0) > 0) {
       W *= Math.exp(-s.rec / (P.tau * (s.jog ? P.jog : 1)));
     }
   }
@@ -670,7 +670,7 @@ function analyseSession(session, f) {
   };
   if (!f || !reps.length) return res;
   let W = 0, minimum = f.dPrime, overReserve = false;
-  const rows = reps.map(r => {
+  const rows = reps.map((r, idx) => {
     const d = +r.distance || 0, t = +r.seconds || 0;
     if (d > 0 && t > 0) {
       W += Math.max(0, d / t - f.cs) * t;
@@ -679,7 +679,7 @@ function analyseSession(session, f) {
     const rem = Math.max(0, f.dPrime - W);
     minimum = Math.min(minimum, rem);
     const out = { percentCS: (d > 0 && t > 0 && f.cs > 0) ? (d / t) / f.cs * 100 : 0, remainingAfter: rem, exceeded: W > f.dPrime };
-    if ((r.recovery || 0) > 0) {
+    if (idx < reps.length - 1 && (r.recovery || 0) > 0) {
       W *= Math.exp(-r.recovery / (P.tau * (r.recoveryType === 'jog' ? P.jog : 1)));
     }
     return out;
