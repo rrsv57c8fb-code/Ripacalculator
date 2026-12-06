@@ -69,13 +69,13 @@ const SLOTS = { 2: ['Q1', 'L'], 3: ['Q1', 'Q2', 'L'], 4: ['Q1', 'F', 'Q2', 'L'],
 
 const LIB = {
   strides: { t: 'Allunghi e velocità di base', z: 'veloce', d: 200, n: [6, 10], rec: 60, note: 'Ritmo brillante ma sciolto, mai a strappo. Recupera camminando per tenere la qualità.' },
-  vo2s: { t: 'VO₂max brevi', z: 'vo2', d: 400, n: [8, 12], rec: 60, note: 'Cerca regolarità: l'ultima ripetuta deve venire vicino al ritmo della prima.' },
+  vo2s: { t: 'VO₂max brevi', z: 'vo2', d: 400, n: [8, 12], rec: 60, note: 'Cerca regolarità: l\'ultima ripetuta deve venire vicino al ritmo della prima.' },
   vo2m: { t: 'VO₂max medie', z: 'vo2', d: 800, n: [5, 8], rec: 100, note: 'Fatica alta ma sotto controllo: non partire troppo forte nei primi 200 m.' },
   vo2l: { t: 'VO₂max lunghe', z: 'vo2', d: 1000, n: [4, 6], rec: 120, note: 'Ottima per abituarti alla fatica sostenuta sui 3–10 km: tieni il passo con calma.' },
   vo2xl: { t: 'VO₂max 1200 m', z: 'vo2', d: 1200, n: [3, 5], rec: 150, note: 'Resta sul ritmo indicato anche quando sale la fatica finale.' },
   pyr: { t: 'Piramide 400-800-1200-800-400', z: 'vo2', shape: [400, 800, 1200, 800, 400], rec: 90, note: 'Stesso ritmo su tutta la piramide: gestisci il tratto centrale senza sprecare energie.' },
   mix: { t: 'Serie mista 500-600-700', z: 'vo2', shape: [500, 600, 700, 600, 500], rec: 90, note: 'Distanze diverse allo stesso ritmo: ti aiuta a gestire i cambi di ritmo in gara.' },
-  speed: { t: 'Velocità', z: 'veloce', d: 300, n: [5, 8], rec: 150, note: 'Recupero lungo: l'obiettivo è spinta e fluidità, non accumulare fiatone.' },
+  speed: { t: 'Velocità', z: 'veloce', d: 300, n: [5, 8], rec: 150, note: 'Recupero lungo: l\'obiettivo è spinta e fluidità, non accumulare fiatone.' },
   sp500: { t: 'Velocità prolungata', z: 'veloce', d: 500, n: [3, 5], rec: 180, note: 'Ritmo vivo e reattivo, utile per chiudere forte o gestire tratti veloci.' },
   thrS: { t: 'Soglia a ripetute', z: 'soglia', d: 1000, n: [4, 6], rec: 60, note: 'Ritmo "duro ma sostenibile": respiri impegnati ma riesci a restare regolare.' },
   thrL: { t: 'Soglia lunga', z: 'soglia', d: 2000, n: [2, 4], rec: 120, note: 'Blocchi lunghi vicino al ritmo soglia per costruire continuità mentale e muscolare.' },
@@ -121,7 +121,7 @@ function build() {
   const phaseOf = w => w === tap ? ['r', 'Rifinitura'] : w < base ? ['b', 'Base'] : w < base + dev ? ['s', 'Sviluppo'] : ['p', 'Specifico'];
 
   const spec = key => key === 'race'
-    ? { t: 'Ritmo gara', z: 'race', d: goalD <= 800 ? 200 : goalD <= 1500 ? 400 : goalD <= 3000 ? 600 : goalD <= 5000 ? 1000 : 2000, n: goalD <= 3000 ? [3, 6] : goalD <= 5000 ? [3, 5] : [2, 4], rec: goalD <= 1500 ? 120 : goalD <= 3000 ? 90 : goalD <= 5000 ? 75 : 60, note: 'Prova il passo che vuoi tenere in gara: punta a chiudere l'ultima prova senza perdere ritmo.' }
+    ? { t: 'Ritmo gara', z: 'race', d: goalD <= 800 ? 200 : goalD <= 1500 ? 400 : goalD <= 3000 ? 600 : goalD <= 5000 ? 1000 : 2000, n: goalD <= 3000 ? [3, 6] : goalD <= 5000 ? [3, 5] : [2, 4], rec: goalD <= 1500 ? 120 : goalD <= 3000 ? 90 : goalD <= 5000 ? 75 : 60, note: 'Prova il passo che vuoi tenere in gara: punta a chiudere l\'ultima prova senza perdere ritmo.' }
     : LIB[key];
   function hard(key, p, wf) {
     const S = spec(key); let reps;
@@ -171,18 +171,13 @@ function build() {
 
   let html = `<article><h2>I tuoi ritmi</h2><div>${chips.join('')}</div><table class="zt"><tbody>${zones.map(([a, b]) => `<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('')}</tbody></table></article>`;
   let txt = `PIANO ${lab(goalD)} · ${N} settimane · ${days} giorni/sett.
-` + zones.map(([a, b]) => `${a}: ${b}`).join('
-') + '
-';
+` + zones.map(([a, b]) => `${a}: ${b}`).join('\n') + '\n';
   for (const wk of weeks) {
     html += `<article class="week"><h2><span>Settimana ${wk.n} · ${wk.phase}</span><span class="s">dal ${wk.start}</span></h2>${wk.note ? `<p class="hint">${wk.note}</p>` : ''}${wk.sessions.map(s => `<div class="card ${s.kind}"><b>${s.day} · ${s.title}</b><div class="s">${s.lines.join('<br>')}</div></div>`).join('')}</article>`;
     txt += `
 SETTIMANA ${wk.n} · ${wk.phase} (dal ${wk.start})${wk.note ? ' - ' + wk.note : ''}
 ` + wk.sessions.map(s => `${s.day} - ${s.title}
-   ${s.lines.join('
-   ')}`).join('
-') + '
-';
+   ${s.lines.join('\n   ')}`).join('\n') + '\n';
   }
   $('#out').innerHTML = html; lastText = txt; $('#copy').hidden = false; $('#out').scrollIntoView({ behavior: 'smooth' });
 }
